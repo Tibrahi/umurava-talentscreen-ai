@@ -14,6 +14,7 @@
 /coverage
 
 skill/
+
 # next.js
 /.next/
 /out/
