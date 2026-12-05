@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+/skill
+/skill-suite/
+
 # next.js
 /.next/
 /out/
