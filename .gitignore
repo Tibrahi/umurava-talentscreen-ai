@@ -14,11 +14,6 @@
 /coverage
 
 skill/
-suite/
-
-/skill/
-/suite/
-
 # next.js
 /.next/
 /out/
