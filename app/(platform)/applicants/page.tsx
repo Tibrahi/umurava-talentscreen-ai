@@ -50,7 +50,7 @@ import {
   Briefcase,
   MapPin,
   Mail,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 // ---------------------------------------------------------------------------
 // Helpers

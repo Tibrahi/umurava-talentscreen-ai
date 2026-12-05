@@ -29,10 +29,10 @@ import {
   Cpu,
   BookOpen,
   Activity,
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 // ---------------------------------------------------------------------------
-// Brand icons not available in this version of lucide-react
+// Use a small inline brand mark for GitHub links.
 // ---------------------------------------------------------------------------
 function GithubIcon({ className }: { className?: string }) {
   return (

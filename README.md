@@ -25,7 +25,8 @@ npm run db:setup
 ```
 
 5. Start the app with `npm run dev`, then open `/register`. The first account is an administrator; `ADMIN_EMAIL` also grants administrator access when it matches the registering email.
-6. In **AI settings**, paste an OpenRouter key, discover available models, choose a free or paid model, and save. The key is encrypted before it is stored in PostgreSQL.
+6. In **AI settings**, paste an OpenRouter key, discover available models, search by model name or ID, choose a free or paid model, and save. The list shows five models at a time. The key is encrypted before it is stored in PostgreSQL.
+7. Open **Profile** to edit account details and upload a cover image or profile photo to S3.
 
 ## PostgreSQL commands
 
@@ -47,10 +48,10 @@ Use the checked-in initial migration with `db:setup`. For later schema changes, 
 | `DATABASE_URL` | Yes | Neon PostgreSQL connection string; use the pooled Neon URL for serverless deployment |
 | `SESSION_SECRET` | Yes | At least 32 characters; signs authentication cookies |
 | `SETTINGS_ENCRYPTION_KEY` | Yes | Separate secret used to encrypt the OpenRouter key at rest |
-| `S3_BUCKET` | Yes for resume uploads | Destination bucket |
-| `S3_REGION` | Yes for resume uploads | AWS or compatible region |
-| `S3_ACCESS_KEY_ID` | Yes for resume uploads | S3 credentials |
-| `S3_SECRET_ACCESS_KEY` | Yes for resume uploads | S3 credentials |
+| `S3_BUCKET` | Yes for resume and profile images | Destination bucket |
+| `S3_REGION` | Yes for resume and profile images | AWS or compatible region |
+| `S3_ACCESS_KEY_ID` | Yes for resume and profile images | S3 credentials |
+| `S3_SECRET_ACCESS_KEY` | Yes for resume and profile images | S3 credentials |
 | `S3_ENDPOINT` | No | Custom endpoint for an S3-compatible provider such as R2 or MinIO |
 | `ADMIN_EMAIL` | No | Email address granted administrator role on registration |
 | `APP_URL` | No | Application URL sent as OpenRouter request metadata |
@@ -73,3 +74,7 @@ npm run db:check
 ```
 
 `db:check` verifies a live Neon connection only when a valid `DATABASE_URL` is present. OpenRouter model discovery and S3 uploads likewise require administrator credentials and S3 settings.
+
+## Sample hiring data
+
+Five form-compatible sample job descriptions and 1,000 synthetic applicants (200 per role) are available under [`testing/`](testing/README.md). Upload the CSV or workbook through the Applicants page and create the corresponding jobs using the markdown descriptions. These fictional records are not inserted automatically.

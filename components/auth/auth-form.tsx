@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, UserRound } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, UserRound } from "@/components/ui/icons";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "register" }) {
   const router = useRouter();
@@ -26,7 +27,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "register" }) {
 
   return <main className="auth-layout">
     <section className="auth-story">
-      <Link href="/sign-in" className="auth-brand"><span className="auth-brand-mark">U</span><span>Umurava <b>TalentScreen</b></span></Link>
+      <Link href="/sign-in" className="auth-brand"><Image className="auth-brand-logo" src="/talentscreeningai.png" alt="" width={38} height={38} priority/><span>Umurava <b>TalentScreen</b></span></Link>
       <div className="auth-story-copy">
         <span className="auth-eyebrow">RECRUITMENT, WITH CLARITY</span>
         <h1>Make every shortlist easier to explain.</h1>

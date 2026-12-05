@@ -20,6 +20,14 @@ export async function storeResume(file: File, body: Buffer) {
   return key;
 }
 
+export async function storeProfileImage(userId: string, kind: "avatar" | "cover", file: File, body: Buffer) {
+  const { client: s3, bucket } = getClient();
+  const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const key = `profiles/${userId}/${kind}-${randomUUID()}.${extension}`;
+  await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: file.type, ServerSideEncryption: "AES256" }));
+  return key;
+}
+
 export async function readResume(key: string) {
   const { client: s3, bucket } = getClient();
   const result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));

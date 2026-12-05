@@ -22,6 +22,10 @@ try {
   if (missingTables.length) {
     throw new Error(`Missing application tables: ${missingTables.join(", ")}`);
   }
+  const columns = await query`select table_name, column_name from information_schema.columns where table_schema = 'public' and table_name = 'users'`;
+  if (!columns.some((column) => column.column_name === "profile_data")) {
+    throw new Error("Missing users.profile_data. Apply the latest schema migration with: npm run db:migrate");
+  }
 
   console.log("Application tables are present. Database setup is ready.");
 } catch (error) {

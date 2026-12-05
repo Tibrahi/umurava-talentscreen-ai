@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle, Info } from "lucide-react";
+import { AlertCircle, CheckCircle, Info } from "@/components/ui/icons";
 import { validateStructuredProfile, formatValidationErrors, type ValidationError } from "@/lib/validation";
 import type { Applicant, StructuredProfile } from "@/lib/types";
 

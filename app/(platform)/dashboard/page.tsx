@@ -46,12 +46,12 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
   const filled = (score / 100) * circumference;
   const color =
     score >= 75
-      ? "#2c67b3"
+      ? "#2563EB"
       : score >= 50
-      ? "#3b82f6"
+      ? "#2563EB"
       : score >= 30
-      ? "#2c67b3"
-      : "#2c67b3";
+      ? "#2563EB"
+      : "#2563EB";
 
   return (
     <svg width={size} height={size} className="rotate-[-90deg]">
@@ -60,7 +60,7 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="#dce8f6"
+        stroke="rgba(37, 99, 235, 0.14)"
         strokeWidth={6}
       />
       <circle

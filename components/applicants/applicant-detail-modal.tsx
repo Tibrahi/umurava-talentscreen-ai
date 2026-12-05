@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { ApplicantDetailView } from "./applicant-detail-view";
 import type { Applicant } from "@/lib/types";
 

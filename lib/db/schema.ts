@@ -6,6 +6,7 @@ export const users = pgTable("users", {
   email: varchar("email", { length: 320 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: varchar("role", { length: 24 }).notNull().default("recruiter"),
+  profileData: jsonb("profile_data").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -46,4 +47,3 @@ export const sessionRevocations = pgTable("session_revocations", {
   tokenId: text("token_id").notNull().unique(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
-

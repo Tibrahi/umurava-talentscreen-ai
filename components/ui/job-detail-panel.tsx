@@ -1,7 +1,7 @@
 import { Job } from "@/lib/types";
 import { Badge } from "./badge";
 import { Button } from "./button";
-import { X, Copy, Download } from "lucide-react";
+import { X, Copy, Download } from "@/components/ui/icons";
 import { useState } from "react";
 
 interface JobDetailPanelProps {

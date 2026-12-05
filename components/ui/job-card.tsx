@@ -1,7 +1,7 @@
 import { Job } from "@/lib/types";
 import { Badge } from "./badge";
 import { Button } from "./button";
-import { MapPin, Briefcase, BookOpen, Zap, AlertCircle, CheckCircle2 } from "lucide-react";
+import { MapPin, Briefcase, BookOpen, Zap, AlertCircle, CheckCircle2 } from "@/components/ui/icons";
 
 interface JobCardProps {
   job: Job;
