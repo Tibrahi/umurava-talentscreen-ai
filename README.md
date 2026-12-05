@@ -18,11 +18,10 @@ Applicant scores are calculated locally from the stored profile and job criteria
 1. Install dependencies with `npm ci`.
 2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`, `SESSION_SECRET`, `SETTINGS_ENCRYPTION_KEY`, and the S3 credentials.
 3. Create a Neon PostgreSQL database and set its pooled connection string as `DATABASE_URL`.
-4. Apply the schema and check the connection:
+4. Apply the checked-in PostgreSQL migration and verify the connection:
 
 ```bash
-npm run db:push
-npm run db:check
+npm run db:setup
 ```
 
 5. Start the app with `npm run dev`, then open `/register`. The first account is an administrator; `ADMIN_EMAIL` also grants administrator access when it matches the registering email.
@@ -32,13 +31,14 @@ npm run db:check
 
 | Command | Use |
 | --- | --- |
+| `npm run db:setup` | Apply the checked-in migration, then verify the connection and required tables |
 | `npm run db:push` | Apply the Drizzle schema directly to the configured PostgreSQL database |
 | `npm run db:check` | Verify the PostgreSQL connection and required application tables |
 | `npm run db:generate` | Generate a SQL migration from schema changes |
 | `npm run db:migrate` | Apply generated SQL migrations |
 | `npm run db:studio` | Open Drizzle Studio for the configured database |
 
-Use `db:push` for initial setup. For production schema history, generate and review migrations, then use `db:migrate`.
+Use the checked-in initial migration with `db:setup`. For later schema changes, generate and review migrations, then use `db:migrate`.
 
 ## Environment variables
 

@@ -15,7 +15,7 @@ try {
   console.log("Neon/PostgreSQL connection successful.");
   console.log(`Connected database: ${String(connection?.database ?? "unknown")}`);
 
-  const requiredTables = ["users", "applicants", "jobs", "screenings", "app_settings"];
+  const requiredTables = ["users", "applicants", "jobs", "screenings", "app_settings", "session_revocations"];
   const rows = await query`select table_name from information_schema.tables where table_schema = 'public'`;
   const availableTables = new Set(rows.map((row) => row.table_name));
   const missingTables = requiredTables.filter((table) => !availableTables.has(table));
@@ -26,6 +26,6 @@ try {
   console.log("Application tables are present. Database setup is ready.");
 } catch (error) {
   console.error(error instanceof Error ? error.message : "PostgreSQL check failed.");
-  console.error("If the connection worked but a table is missing, run: npm run db:push");
+  console.error("If tables are missing, apply the checked-in schema migration with: npm run db:migrate");
   process.exitCode = 1;
 }
