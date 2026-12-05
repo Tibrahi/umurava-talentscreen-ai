@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo, useCallback, useRef } from "react";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
 import { Button } from "@/components/ui/button";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +24,7 @@ import {
   mergeApplicants,
 } from "@/lib/duplicate-detection";
 import { ApplicantDetailModal } from "@/components/applicants/applicant-detail-modal";
-import type { Applicant, ApplicantInput, StructuredProfile } from "@/lib/types";
+import type { Applicant, StructuredProfile } from "@/lib/types";
 import {
   Upload,
   FileJson,
@@ -509,6 +508,8 @@ export default function ApplicantsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSource, setFilterSource] = useState<string>("all");
   const [importRows, setImportRows] = useState<Record<string, unknown>[]>([]);
+  const [importFile, setImportFile] = useState<{ file: File; source: "csv" | "excel" } | null>(null);
+  const xlsxWorkerRef = useRef<Worker | null>(null);
   const [importPage, setImportPage] = useState(0);
   const [importSaving, setImportSaving] = useState(false);
 
@@ -639,16 +640,27 @@ export default function ApplicantsPage() {
       try {
         setStatus({ type: "info", text: "Processing CSV upload..." });
         const file = files[0];
-        const text = await file.text();
-        const parsed = Papa.parse<Record<string, string>>(text, {
-          header: true,
+        if (!file) return;
+        xlsxWorkerRef.current?.terminate();
+        setImportFile({ file, source: "csv" });
+        const previewRows: Record<string, string>[] = [];
+        await new Promise<void>((resolve, reject) => {
+          Papa.parse<Record<string, string>>(file, {
+            header: true, skipEmptyLines: true,
+            step: (result, parser) => {
+              if (result.errors.length) { parser.abort(); reject(new Error(result.errors[0].message)); return; }
+              if (Object.values(result.data).some((value) => String(value ?? "").trim())) previewRows.push(result.data);
+              if (previewRows.length >= 50) parser.abort();
+            },
+            complete: () => resolve(), error: reject,
+          });
         });
-        const normalized = normalizeRows(parsed.data, "csv");
+        const normalized = normalizeRows(previewRows, "csv");
         setImportRows(normalized as unknown as Record<string, unknown>[]);
         setImportPage(0);
         setStatus({
           type: "info",
-          text: `${normalized.length} CSV applicant(s) parsed. Review the mapped fields below, then import.`,
+          text: `Review the first ${normalized.length} applicants. The full CSV will import in small batches.`,
         });
       } catch (error) {
         setStatus({
@@ -665,18 +677,26 @@ export default function ApplicantsPage() {
       try {
         setStatus({ type: "info", text: "Processing Excel upload..." });
         const file = files[0];
-        const wb = XLSX.read(await file.arrayBuffer());
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json<Record<string, string>>(
-          firstSheet
-        );
-        const normalized = normalizeRows(rows, "excel");
-        setImportRows(normalized as unknown as Record<string, unknown>[]);
-        setImportPage(0);
-        setStatus({
-          type: "info",
-          text: `${normalized.length} spreadsheet applicant(s) parsed. Review the mapped fields below, then import.`,
-        });
+        if (!file) return;
+        setImportFile({ file, source: "excel" });
+        xlsxWorkerRef.current?.terminate();
+        const worker = new Worker(new URL("../../../workers/applicant-xlsx.worker.ts", import.meta.url), { type: "module" });
+        xlsxWorkerRef.current = worker;
+        worker.onmessage = (event: MessageEvent<{ type: string; rows?: Record<string, string>[]; error?: string }>) => {
+          if (event.data.type === "preview") {
+            const normalized = normalizeRows(event.data.rows ?? [], "excel");
+            setImportRows(normalized as unknown as Record<string, unknown>[]);
+            setImportPage(0);
+            setStatus({ type: "info", text: `Review the first ${normalized.length} spreadsheet applicants. The full sheet will import in small batches.` });
+          } else if (event.data.type === "error") {
+            setStatus({ type: "error", text: event.data.error ?? "Excel upload failed." });
+            worker.terminate();
+            xlsxWorkerRef.current = null;
+          }
+        };
+        worker.onerror = (event) => setStatus({ type: "error", text: event.message || "Excel upload failed." });
+        const buffer = await file.arrayBuffer();
+        worker.postMessage({ type: "preview", buffer }, [buffer]);
       } catch (error) {
         setStatus({
           type: "error",
@@ -701,29 +721,71 @@ export default function ApplicantsPage() {
         const raw = (row.profileData as { raw?: Record<string, unknown> } | undefined)?.raw ?? {};
         return normalizeApplicantPayload({ ...raw, ...row, profileData: undefined, structuredProfile: undefined, source: row.source });
       });
-      const batchSize = 100;
+      const batchSize = 500;
       let imported = 0;
-      for (let offset = 0; offset < payload.length; offset += batchSize) {
-        const batch = payload.slice(offset, offset + batchSize);
-        setStatus({ type: "info", text: `Importing applicants ${offset + 1}–${offset + batch.length} of ${payload.length}…` });
-        try {
-          const response = await fetch("/api/applicants/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ applicants: batch as ApplicantInput[] }) });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.message ?? `Server rejected import batch (${response.status}).`);
-          imported += batch.length;
-        } catch (cause) {
-          throw new Error(`Imported ${imported} of ${payload.length}. The remaining records are still in the review list. ${getErrorMessage(cause, "The server rejected this batch.")}`);
-        }
+      const sendBatch = async (batch: Record<string, unknown>[], totalLabel = "") => {
+        if (!batch.length) return;
+        const response = await fetch("/api/applicants/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ applicants: batch }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message ?? `Server rejected import batch (${response.status}).`);
+        imported += batch.length;
+        setStatus({ type: "info", text: `Imported ${imported}${totalLabel} applicants…` });
+      };
+      if (importFile?.source === "csv") {
+        await sendBatch(payload, " from the review page");
+        let batch: Record<string, string>[] = [];
+        let seen = 0;
+        const failure: { error: Error | null } = { error: null };
+        await new Promise<void>((resolve) => {
+          Papa.parse<Record<string, string>>(importFile.file, {
+            header: true, skipEmptyLines: true,
+            step: (result, parser) => {
+              if (result.errors.length) { failure.error = new Error(result.errors[0].message); parser.abort(); return; }
+              if (!Object.values(result.data).some((value) => String(value ?? "").trim())) return;
+              seen++;
+              if (seen <= 50) return;
+              batch.push(result.data);
+              if (batch.length >= batchSize) {
+                parser.pause();
+                const current = batch;
+                batch = [];
+                void sendBatch(current).then(() => parser.resume()).catch((error) => { failure.error = error instanceof Error ? error : new Error("Batch import failed."); parser.abort(); });
+              }
+            },
+            complete: () => resolve(), error: (error) => { failure.error = error; resolve(); },
+          });
+        });
+        if (failure.error) throw new Error(`Imported ${imported} applicants before the CSV stopped. ${failure.error.message}`);
+        await sendBatch(batch);
+      } else if (importFile?.source === "excel" && xlsxWorkerRef.current) {
+        await sendBatch(payload, " from the review page");
+        const worker = xlsxWorkerRef.current;
+        await new Promise<void>((resolve, reject) => {
+          const onMessage = async (event: MessageEvent<{ type: string; rows?: Record<string, string>[]; error?: string }>) => {
+            if (event.data.type === "batch") {
+              try { await sendBatch(event.data.rows ?? []); worker.postMessage({ type: "continue" }); }
+              catch (error) { worker.terminate(); reject(error); }
+            } else if (event.data.type === "done") { worker.removeEventListener("message", onMessage); resolve(); }
+            else if (event.data.type === "error") { worker.removeEventListener("message", onMessage); reject(new Error(event.data.error)); }
+          };
+          worker.addEventListener("message", onMessage);
+          worker.postMessage({ type: "start" });
+        });
+      } else {
+        await sendBatch(payload);
       }
-      setStatus({ type: "success", text: `${ready.length} applicant(s) imported successfully.` });
+      setStatus({ type: "success", text: `Imported ${imported} applicants successfully.` });
       setImportRows([]);
+      setImportFile(null);
+      xlsxWorkerRef.current?.terminate();
+      xlsxWorkerRef.current = null;
       await refetch();
     } catch (error) {
       setStatus({ type: "error", text: getErrorMessage(error, "Applicant import failed.") });
     } finally {
       setImportSaving(false);
     }
-  }, [importRows, refetch]);
+  }, [importRows, importFile, refetch]);
 
   const onPdfFiles = useCallback(
     async (files: File[]) => {
@@ -1190,12 +1252,12 @@ export default function ApplicantsPage() {
       {importRows.length > 0 && (
         <section className="rounded-2xl bg-white overflow-hidden" aria-label="Review imported applicant fields">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5">
-            <div><h2 className="m-0 text-base font-bold text-black">Review parsed applicant fields</h2><p className="m-0 mt-1 text-sm text-black">Showing {importPage * 25 + 1}–{Math.min((importPage + 1) * 25, importRows.length)} of {importRows.length}. Edit any field before saving.</p></div>
-            <div className="flex gap-2"><button type="button" onClick={() => setImportRows([])} disabled={importSaving} className="rounded-lg bg-white px-3 py-2 text-sm text-black disabled:opacity-60">Discard</button><button type="button" onClick={saveImportRows} disabled={importSaving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-black disabled:opacity-60">{importSaving ? "Saving…" : `Import ${importRows.length} applicant(s)`}</button></div>
+            <div><h2 className="m-0 text-base font-bold text-black">Review parsed applicant fields</h2><p className="m-0 mt-1 text-sm text-black">Showing {importPage * 50 + 1}–{Math.min((importPage + 1) * 50, importRows.length)} of {importRows.length}. Edit any field before saving.</p></div>
+            <div className="flex gap-2"><button type="button" onClick={() => { setImportRows([]); setImportFile(null); xlsxWorkerRef.current?.terminate(); xlsxWorkerRef.current = null; }} disabled={importSaving} className="rounded-lg bg-white px-3 py-2 text-sm text-black disabled:opacity-60">Discard</button><button type="button" onClick={saveImportRows} disabled={importSaving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-black disabled:opacity-60">{importSaving ? "Saving…" : `Import ${importFile ? "full file" : `${importRows.length} applicant(s)`}`}</button></div>
           </div>
           <div className="max-h-[60vh] overflow-auto p-3 sm:p-4 space-y-3">
-            {importRows.slice(importPage * 25, (importPage + 1) * 25).map((row, localIndex) => {
-              const index = importPage * 25 + localIndex;
+            {importRows.slice(importPage * 50, (importPage + 1) * 50).map((row, localIndex) => {
+              const index = importPage * 50 + localIndex;
               const fields = [
                 ["fullName", "Full name", String(row.fullName ?? "")], ["email", "Email", String(row.email ?? "")],
                 ["phone", "Phone", String(row.phone ?? "")], ["yearsOfExperience", "Years of experience", String(row.yearsOfExperience ?? 0)],
@@ -1211,7 +1273,7 @@ export default function ApplicantsPage() {
               </article>;
             })}
           </div>
-          {importRows.length > 25 && <div className="flex items-center justify-between p-3 sm:px-5"><button type="button" disabled={importPage === 0} onClick={() => setImportPage((page) => Math.max(0, page - 1))} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40">Previous</button><span className="text-sm text-black">Page {importPage + 1} of {Math.ceil(importRows.length / 25)}</span><button type="button" disabled={(importPage + 1) * 25 >= importRows.length} onClick={() => setImportPage((page) => page + 1)} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40">Next</button></div>}
+          {importRows.length > 50 && <div className="flex items-center justify-between p-3 sm:px-5"><button type="button" disabled={importPage === 0} onClick={() => setImportPage((page) => Math.max(0, page - 1))} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40">Previous</button><span className="text-sm text-black">Page {importPage + 1} of {Math.ceil(importRows.length / 50)}</span><button type="button" disabled={(importPage + 1) * 50 >= importRows.length} onClick={() => setImportPage((page) => page + 1)} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40">Next</button></div>}
         </section>
       )}
 

@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     const body = await req.json() as { applicants?: Array<Record<string, unknown>> };
     const records = body.applicants ?? [];
     if (!Array.isArray(records) || records.length === 0) return NextResponse.json({ message: "Add at least one applicant to import." }, { status: 400 });
-    if (records.length > 200) return NextResponse.json({ message: "Import at most 200 applicants per request. The dashboard splits larger files automatically." }, { status: 413 });
+    if (records.length > 500) return NextResponse.json({ message: "Import at most 500 applicants per request. The dashboard splits larger files automatically." }, { status: 413 });
     const unique = new Map<string, Record<string, unknown>>();
     for (const item of records) {
       const normalized = normalizeApplicantPayload(item);
