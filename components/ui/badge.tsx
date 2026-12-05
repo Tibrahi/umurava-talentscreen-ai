@@ -13,9 +13,9 @@ const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
       primary: "bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20",
       secondary: "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200",
       outline: "bg-transparent text-gray-700 border border-gray-300 hover:bg-gray-50",
-      success: "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100",
-      warning: "bg-yellow-50 text-yellow-700 border border-yellow-200 hover:bg-yellow-100",
-      error: "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100",
+      success: "bg-white text-gray-700 border border-gray-200 hover:bg-gray-100",
+      warning: "bg-white text-gray-700 border border-gray-200 hover:bg-gray-100",
+      error: "bg-white text-gray-700 border border-gray-200 hover:bg-gray-100",
     };
 
     const sizeStyles = {

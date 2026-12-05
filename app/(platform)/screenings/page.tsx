@@ -31,10 +31,10 @@ import {
 
 function ScoreBadge({ score }: { score: number }) {
   const color =
-    score >= 80 ? { bg: "#FFFFFF", text: "#000000", border: "rgba(37, 99, 235, 0.14)" }
-    : score >= 65 ? { bg: "#FFFFFF", text: "#000000", border: "rgba(37, 99, 235, 0.14)" }
-    : score >= 45 ? { bg: "#FFFFFF", text: "#000000", border: "rgba(37, 99, 235, 0.14)" }
-    : { bg: "#FFFFFF", text: "#000000", border: "rgba(37, 99, 235, 0.14)" };
+    score >= 80 ? { bg: "#FFFFFF", text: "#000000", border: "rgba(0, 0, 0, 0.12)" }
+    : score >= 65 ? { bg: "#FFFFFF", text: "#000000", border: "rgba(0, 0, 0, 0.12)" }
+    : score >= 45 ? { bg: "#FFFFFF", text: "#000000", border: "rgba(0, 0, 0, 0.12)" }
+    : { bg: "#FFFFFF", text: "#000000", border: "rgba(0, 0, 0, 0.12)" };
 
   return (
     <div
@@ -213,7 +213,7 @@ export default function ScreeningsPage() {
         style={{
           background: "white",
           borderRadius: "20px",
-          border: "1px solid rgba(37, 99, 235, 0.14)",
+          border: "1px solid rgba(0, 0, 0, 0.12)",
           overflow: "hidden",
           boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
         }}
@@ -238,7 +238,7 @@ export default function ScreeningsPage() {
               justifyContent: "center",
             }}
           >
-            <Zap style={{ width: "18px", height: "18px", color: "rgba(37, 99, 235, 0.14)" }} />
+            <Zap style={{ width: "18px", height: "18px", color: "rgba(0, 0, 0, 0.12)" }} />
           </div>
           <div>
             <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "white" }}>AI Screening</h2>
@@ -259,7 +259,7 @@ export default function ScreeningsPage() {
               padding: "16px",
               background: "#FFFFFF",
               borderRadius: "12px",
-              border: "1px solid rgba(37, 99, 235, 0.14)",
+              border: "1px solid rgba(0, 0, 0, 0.12)",
               marginBottom: "16px",
             }}
           >
@@ -268,7 +268,7 @@ export default function ScreeningsPage() {
                 flex: "1 1 200px",
                 padding: "9px 12px",
                 borderRadius: "10px",
-                border: "1.5px solid rgba(37, 99, 235, 0.14)",
+                border: "1.5px solid rgba(0, 0, 0, 0.12)",
                 fontSize: "13px",
                 color: "#000000",
                 background: "white",
@@ -299,7 +299,7 @@ export default function ScreeningsPage() {
               style={{
                 padding: "9px 16px",
                 borderRadius: "10px",
-                border: "1.5px solid rgba(37, 99, 235, 0.14)",
+                border: "1.5px solid rgba(0, 0, 0, 0.12)",
                 background: "white",
                 fontWeight: 600,
                 fontSize: "13px",
@@ -325,9 +325,9 @@ export default function ScreeningsPage() {
                 border: "none",
                 background:
                   !selectedJobId || isRunning
-                    ? "rgba(37, 99, 235, 0.14)"
-                    : "linear-gradient(135deg, #2563EB, #000000)",
-                color: !selectedJobId || isRunning ? "#2563EB" : "white",
+                    ? "rgba(0, 0, 0, 0.12)"
+                    : "linear-gradient(135deg, #000000, #000000)",
+                color: !selectedJobId || isRunning ? "#000000" : "white",
                 fontWeight: 700,
                 fontSize: "14px",
                 cursor: !selectedJobId || isRunning ? "not-allowed" : "pointer",
@@ -357,7 +357,7 @@ export default function ScreeningsPage() {
                   style={{
                     background: "white",
                     borderRadius: "12px",
-                    border: "1px solid rgba(37, 99, 235, 0.14)",
+                    border: "1px solid rgba(0, 0, 0, 0.12)",
                     padding: "14px 16px",
                     display: "flex",
                     flexDirection: "column",
@@ -388,7 +388,7 @@ export default function ScreeningsPage() {
                       style={{
                         padding: "6px 12px",
                         borderRadius: "8px",
-                        border: "1px solid rgba(37, 99, 235, 0.14)",
+                        border: "1px solid rgba(0, 0, 0, 0.12)",
                         background: "#FFFFFF",
                         fontSize: "12px",
                         fontWeight: 600,
@@ -407,8 +407,8 @@ export default function ScreeningsPage() {
                         padding: "6px 12px",
                         borderRadius: "8px",
                         border: "none",
-                        background: isRunning ? "rgba(37, 99, 235, 0.14)" : "#2563EB",
-                        color: isRunning ? "#2563EB" : "white",
+                        background: isRunning ? "rgba(0, 0, 0, 0.12)" : "#000000",
+                        color: isRunning ? "#000000" : "white",
                         fontSize: "12px",
                         fontWeight: 700,
                         cursor: isRunning ? "not-allowed" : "pointer",
@@ -436,12 +436,12 @@ export default function ScreeningsPage() {
           style={{
             background: "white",
             borderRadius: "16px",
-            border: "1px solid rgba(37, 99, 235, 0.14)",
+            border: "1px solid rgba(0, 0, 0, 0.12)",
             padding: "24px",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
-            <TrendingUp style={{ width: "18px", height: "18px", color: "#2563EB" }} />
+            <TrendingUp style={{ width: "18px", height: "18px", color: "#000000" }} />
             <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#000000" }}>
               AI screening is running all candidates…
             </h3>
@@ -453,7 +453,7 @@ export default function ScreeningsPage() {
                 style={{
                   height: "90px",
                   borderRadius: "10px",
-                  background: "linear-gradient(90deg, #FFFFFF 0%, rgba(37, 99, 235, 0.14) 50%, #FFFFFF 100%)",
+                  background: "linear-gradient(90deg, #FFFFFF 0%, rgba(0, 0, 0, 0.12) 50%, #FFFFFF 100%)",
                   backgroundSize: "200% 100%",
                   animation: "shimmer 1.5s infinite",
                 }}
@@ -469,7 +469,7 @@ export default function ScreeningsPage() {
           style={{
             background: "white",
             borderRadius: "20px",
-            border: "1px solid rgba(37, 99, 235, 0.14)",
+            border: "1px solid rgba(0, 0, 0, 0.12)",
             overflow: "hidden",
             boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
           }}
@@ -486,7 +486,7 @@ export default function ScreeningsPage() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <Trophy style={{ width: "20px", height: "20px", color: "#2563EB" }} />
+              <Trophy style={{ width: "20px", height: "20px", color: "#000000" }} />
               <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "#000000" }}>
                 Screening Results
               </h3>
@@ -571,7 +571,7 @@ export default function ScreeningsPage() {
                       justifyContent: "center",
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "rgba(37, 99, 235, 0.14)",
+                      color: "rgba(0, 0, 0, 0.12)",
                       flexShrink: 0,
                     }}
                   >
@@ -603,19 +603,19 @@ export default function ScreeningsPage() {
                     )}
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                       {meta?.location && (
-                        <span style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "11px", color: "#2563EB" }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "11px", color: "#000000" }}>
                           <MapPin style={{ width: "10px", height: "10px" }} />
                           {meta.location}
                         </span>
                       )}
                       {meta && meta.calcExp > 0 && (
-                        <span style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "11px", color: "#2563EB" }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "11px", color: "#000000" }}>
                           <Clock style={{ width: "10px", height: "10px" }} />
                           {meta.calcExp}y exp
                         </span>
                       )}
                       {meta?.eduEntries && meta.eduEntries.length > 0 && (
-                        <span style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "11px", color: "#2563EB" }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "11px", color: "#000000" }}>
                           <GraduationCap style={{ width: "10px", height: "10px" }} />
                           {meta.eduEntries[0].degree}
                         </span>
@@ -626,7 +626,7 @@ export default function ScreeningsPage() {
                   {/* Score + arrow */}
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
                     <ScoreBadge score={candidate.matchScore} />
-                    <ChevronRight style={{ width: "16px", height: "16px", color: "rgba(37, 99, 235, 0.14)" }} />
+                    <ChevronRight style={{ width: "16px", height: "16px", color: "rgba(0, 0, 0, 0.12)" }} />
                   </div>
                 </div>
               );
@@ -713,7 +713,7 @@ export default function ScreeningsPage() {
                   padding: "16px",
                   background: "#FFFFFF",
                   borderRadius: "12px",
-                  border: "1px solid rgba(37, 99, 235, 0.14)",
+                  border: "1px solid rgba(0, 0, 0, 0.12)",
                 }}
               >
                 <ScoreBadge score={selectedCandidate.matchScore} />
@@ -731,7 +731,7 @@ export default function ScreeningsPage() {
                   padding: "14px 16px",
                   background: "white",
                   borderRadius: "12px",
-                  border: "1px solid rgba(37, 99, 235, 0.14)",
+                  border: "1px solid rgba(0, 0, 0, 0.12)",
                 }}
               >
                 {(() => {
@@ -750,7 +750,7 @@ export default function ScreeningsPage() {
                             justifyContent: "center",
                             fontSize: "12px",
                             fontWeight: 700,
-                            color: "rgba(37, 99, 235, 0.14)",
+                            color: "rgba(0, 0, 0, 0.12)",
                           }}
                         >
                           {getInitials(selectedApplicant.fullName || "?")}
@@ -825,8 +825,8 @@ export default function ScreeningsPage() {
                     padding: "14px 16px",
                     background: "#FFFFFF",
                     borderRadius: "12px",
-                    border: "1px solid rgba(37, 99, 235, 0.14)",
-                    borderLeft: "4px solid #2563EB",
+                    border: "1px solid rgba(0, 0, 0, 0.12)",
+                    borderLeft: "4px solid #000000",
                   }}
                 >
                   <p style={{ margin: "0 0 6px", fontSize: "12px", fontWeight: 700, color: "#000000", textTransform: "uppercase", letterSpacing: "0.5px" }}>
@@ -842,7 +842,7 @@ export default function ScreeningsPage() {
               {selectedCandidate.strengths && selectedCandidate.strengths.length > 0 && (
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "7px", marginBottom: "10px" }}>
-                    <Star style={{ width: "15px", height: "15px", color: "#2563EB" }} />
+                    <Star style={{ width: "15px", height: "15px", color: "#000000" }} />
                     <h4 style={{ margin: 0, fontSize: "13px", fontWeight: 700, color: "#000000" }}>Strengths</h4>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -859,7 +859,7 @@ export default function ScreeningsPage() {
                           border: "1px solid #FFFFFF",
                         }}
                       >
-                        <CheckCircle style={{ width: "13px", height: "13px", color: "#2563EB", flexShrink: 0, marginTop: "1px" }} />
+                        <CheckCircle style={{ width: "13px", height: "13px", color: "#000000", flexShrink: 0, marginTop: "1px" }} />
                         <span style={{ fontSize: "12px", color: "#000000", lineHeight: 1.55 }}>{s}</span>
                       </div>
                     ))}
@@ -885,7 +885,7 @@ export default function ScreeningsPage() {
                           padding: "8px 12px",
                           background: "#FFFFFF",
                           borderRadius: "8px",
-                          border: "1px solid rgba(37, 99, 235, 0.14)",
+                          border: "1px solid rgba(0, 0, 0, 0.12)",
                         }}
                       >
                         <AlertTriangle style={{ width: "12px", height: "12px", color: "#000000", flexShrink: 0, marginTop: "2px" }} />
@@ -905,7 +905,7 @@ export default function ScreeningsPage() {
                 style={{
                   padding: "12px",
                   borderRadius: "10px",
-                  border: "1.5px solid rgba(37, 99, 235, 0.14)",
+                  border: "1.5px solid rgba(0, 0, 0, 0.12)",
                   background: "white",
                   cursor: "pointer",
                   fontWeight: 700,

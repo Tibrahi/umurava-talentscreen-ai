@@ -115,10 +115,10 @@ function resolveSkills(applicant: Applicant): string[] {
 
 function getSourceBadge(source?: string) {
   const map: Record<string, { bg: string; text: string }> = {
-    json: { bg: "bg-blue-50 text-blue-700", text: "JSON" },
-    csv: { bg: "bg-purple-50 text-purple-700", text: "CSV" },
-    excel: { bg: "bg-emerald-50 text-emerald-700", text: "Excel" },
-    pdf: { bg: "bg-orange-50 text-orange-700", text: "PDF" },
+    json: { bg: "bg-white text-gray-700", text: "JSON" },
+    csv: { bg: "bg-white text-gray-700", text: "CSV" },
+    excel: { bg: "bg-white text-gray-700", text: "Excel" },
+    pdf: { bg: "bg-white text-gray-700", text: "PDF" },
   };
   return map[source ?? ""] ?? { bg: "bg-gray-50 text-gray-500", text: source?.toUpperCase() ?? "—" };
 }
@@ -184,8 +184,8 @@ function DropZone({
         transition-all duration-200 select-none
         ${
           dragging
-            ? "border-green-500 bg-green-50 scale-[1.01]"
-            : "border-gray-200 bg-gray-50 hover:border-green-400 hover:bg-green-50/50"
+            ? "border-gray-400 bg-white scale-[1.01]"
+            : "border-gray-200 bg-gray-50 hover:border-gray-400 hover:bg-white/50"
         }
         ${loading ? "opacity-60 pointer-events-none" : ""}
       `}
@@ -205,14 +205,14 @@ function DropZone({
       <div
         className={`p-4 rounded-full transition-colors ${
           dragging
-            ? "bg-green-100"
+            ? "bg-gray-100"
             : "bg-white border border-gray-200 shadow-sm"
         }`}
       >
         {loading ? (
-          <RefreshCw className="w-7 h-7 text-green-600 animate-spin" />
+          <RefreshCw className="w-7 h-7 text-gray-700 animate-spin" />
         ) : (
-          <div className="text-green-600">{icon}</div>
+          <div className="text-gray-700">{icon}</div>
         )}
       </div>
       <div className="text-center">
@@ -222,8 +222,8 @@ function DropZone({
         <p className="text-xs text-gray-500 mt-1">{hint}</p>
       </div>
       {dragging && (
-        <div className="absolute inset-0 rounded-xl bg-green-500/10 flex items-center justify-center">
-          <p className="text-green-700 font-bold text-lg">Drop to upload</p>
+        <div className="absolute inset-0 rounded-xl bg-black/10 flex items-center justify-center">
+          <p className="text-gray-700 font-bold text-lg">Drop to upload</p>
         </div>
       )}
     </div>
@@ -281,10 +281,10 @@ const ApplicantRow = React.memo(
           rounded-xl border transition-all duration-150 cursor-pointer
           ${
             isDuplicate
-              ? "border-yellow-200 bg-yellow-50/60 hover:bg-yellow-50"
-              : "border-gray-100 bg-white hover:border-green-200 hover:bg-green-50/30 hover:shadow-sm"
+              ? "border-gray-200 bg-white/60 hover:bg-white"
+              : "border-gray-100 bg-white hover:border-gray-200 hover:bg-white/30 hover:shadow-sm"
           }
-          ${isSelected ? "border-green-300 bg-green-50/60 ring-1 ring-green-200" : ""}
+          ${isSelected ? "border-gray-200 bg-white/60 ring-1 ring-gray-200" : ""}
         `}
         onClick={onView}
       >
@@ -303,7 +303,7 @@ const ApplicantRow = React.memo(
           className={`
           w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center
           text-sm font-bold flex-shrink-0
-          ${isDuplicate ? "bg-yellow-200 text-yellow-800" : "bg-black text-white"}
+          ${isDuplicate ? "bg-gray-100 text-gray-900" : "bg-black text-white"}
         `}
         >
           {displayName !== "—" ? displayName.charAt(0).toUpperCase() : "?"}
@@ -317,12 +317,12 @@ const ApplicantRow = React.memo(
               {displayName}
             </span>
             {isDuplicate && (
-              <span className="text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
+              <span className="text-xs bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
                 Duplicate
               </span>
             )}
             {hasStructured && !isDuplicate && (
-              <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
+              <span className="text-xs bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
                 Structured
               </span>
             )}
@@ -433,7 +433,7 @@ const ApplicantRow = React.memo(
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600 transition-colors disabled:opacity-40"
+            className="p-1.5 rounded-lg hover:bg-white text-gray-400 hover:text-gray-700 transition-colors disabled:opacity-40"
             title="Delete"
           >
             {deleting ? (
@@ -1065,7 +1065,7 @@ export default function ApplicantsPage() {
                   </button>
                 ))}
                 {editingId && (
-                  <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-700">
+                  <span className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700">
                     Editing record
                   </span>
                 )}
@@ -1253,7 +1253,7 @@ export default function ApplicantsPage() {
         <section className="rounded-2xl bg-white overflow-hidden" aria-label="Review imported applicant fields">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5">
             <div><h2 className="m-0 text-base font-bold text-black">Review parsed applicant fields</h2><p className="m-0 mt-1 text-sm text-black">Showing {importPage * 50 + 1}–{Math.min((importPage + 1) * 50, importRows.length)} of {importRows.length}. Edit any field before saving.</p></div>
-            <div className="flex gap-2"><button type="button" onClick={() => { setImportRows([]); setImportFile(null); xlsxWorkerRef.current?.terminate(); xlsxWorkerRef.current = null; }} disabled={importSaving} className="rounded-lg bg-white px-3 py-2 text-sm text-black disabled:opacity-60">Discard</button><button type="button" onClick={saveImportRows} disabled={importSaving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-black disabled:opacity-60">{importSaving ? "Saving…" : `Import ${importFile ? "full file" : `${importRows.length} applicant(s)`}`}</button></div>
+            <div className="flex gap-2"><button type="button" onClick={() => { setImportRows([]); setImportFile(null); xlsxWorkerRef.current?.terminate(); xlsxWorkerRef.current = null; }} disabled={importSaving} className="rounded-lg bg-white px-3 py-2 text-sm text-black disabled:opacity-60">Discard</button><button type="button" onClick={saveImportRows} disabled={importSaving} className="rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{importSaving ? "Saving…" : `Import ${importFile ? "full file" : `${importRows.length} applicant(s)`}`}</button></div>
           </div>
           <div className="max-h-[60vh] overflow-auto p-3 sm:p-4 space-y-3">
             {importRows.slice(importPage * 50, (importPage + 1) * 50).map((row, localIndex) => {
@@ -1268,12 +1268,12 @@ export default function ApplicantsPage() {
               return <article key={`${String(row.email)}-${index}`} className="rounded-xl bg-white p-3">
                 <div className="mb-3 flex items-center justify-between"><strong className="text-sm text-black">Applicant {index + 1}</strong><span className="text-xs text-black">{String(row.source ?? "import").toUpperCase()}</span></div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {fields.map(([field, label, value]) => <label key={field} className={field === "summary" ? "sm:col-span-2 lg:col-span-4 text-xs font-semibold text-black" : "text-xs font-semibold text-black"}>{label}{field === "summary" ? <textarea value={value} onChange={(event) => updateImportField(index, field, event.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-black bg-white p-2 text-sm font-normal text-black focus:border-blue-600" /> : <input type={field === "email" ? "email" : field === "yearsOfExperience" ? "number" : "text"} min={field === "yearsOfExperience" ? 0 : undefined} value={value} onChange={(event) => updateImportField(index, field, event.target.value)} className="mt-1 w-full min-w-0 rounded-lg border border-black bg-white p-2 text-sm font-normal text-black focus:border-blue-600" />}</label>)}
+                  {fields.map(([field, label, value]) => <label key={field} className={field === "summary" ? "sm:col-span-2 lg:col-span-4 text-xs font-semibold text-black" : "text-xs font-semibold text-black"}>{label}{field === "summary" ? <textarea value={value} onChange={(event) => updateImportField(index, field, event.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-black bg-white p-2 text-sm font-normal text-black focus:border-gray-400" /> : <input type={field === "email" ? "email" : field === "yearsOfExperience" ? "number" : "text"} min={field === "yearsOfExperience" ? 0 : undefined} value={value} onChange={(event) => updateImportField(index, field, event.target.value)} className="mt-1 w-full min-w-0 rounded-lg border border-black bg-white p-2 text-sm font-normal text-black focus:border-gray-400" />}</label>)}
                 </div>
               </article>;
             })}
           </div>
-          {importRows.length > 50 && <div className="flex items-center justify-between p-3 sm:px-5"><button type="button" disabled={importPage === 0} onClick={() => setImportPage((page) => Math.max(0, page - 1))} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40">Previous</button><span className="text-sm text-black">Page {importPage + 1} of {Math.ceil(importRows.length / 50)}</span><button type="button" disabled={(importPage + 1) * 50 >= importRows.length} onClick={() => setImportPage((page) => page + 1)} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40">Next</button></div>}
+          {importRows.length > 50 && <div className="flex items-center justify-between p-3 sm:px-5"><button type="button" disabled={importPage === 0} onClick={() => setImportPage((page) => Math.max(0, page - 1))} className="rounded-lg bg-black px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">Previous</button><span className="text-sm text-black">Page {importPage + 1} of {Math.ceil(importRows.length / 50)}</span><button type="button" disabled={(importPage + 1) * 50 >= importRows.length} onClick={() => setImportPage((page) => page + 1)} className="rounded-lg bg-black px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">Next</button></div>}
         </section>
       )}
 
@@ -1344,7 +1344,7 @@ export default function ApplicantsPage() {
                   }
                 }}
                 title="Rebuild every structuredProfile from its original source data (fixes corrupted documents)"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 text-gray-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 text-gray-600 hover:bg-white hover:border-gray-200 hover:text-gray-700 transition"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Force Re-sync</span>
@@ -1357,8 +1357,8 @@ export default function ApplicantsPage() {
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition
                     ${
                       showDuplicates
-                        ? "bg-yellow-100 border-yellow-300 text-yellow-800"
-                        : "border-gray-200 text-gray-600 hover:bg-yellow-50 hover:border-yellow-200"
+                        ? "bg-gray-100 border-gray-200 text-gray-900"
+                        : "border-gray-200 text-gray-600 hover:bg-white hover:border-gray-200"
                     }`}
                 >
                   <AlertTriangle className="w-3.5 h-3.5" />
@@ -1383,7 +1383,7 @@ export default function ApplicantsPage() {
                   </button>
                   <button
                     onClick={handleDeleteSelected}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-gray-700 border border-gray-200 hover:bg-gray-100 transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Delete ({selectedCheckboxes.size})
@@ -1429,15 +1429,15 @@ export default function ApplicantsPage() {
 
         {/* Duplicates alert panel */}
         {showDuplicates && duplicateGroups.size > 0 && (
-          <div className="mx-4 sm:mx-6 mt-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4 space-y-3">
-            <p className="text-sm font-semibold text-yellow-900 flex items-center gap-2">
+          <div className="mx-4 sm:mx-6 mt-4 rounded-xl border border-gray-200 bg-white p-4 space-y-3">
+            <p className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" />
               Potential Duplicates Detected
             </p>
             {Array.from(duplicateGroups.entries()).map(([primary, group]) => (
               <div
                 key={primary}
-                className="rounded-lg bg-white border border-yellow-200 p-3 space-y-2"
+                className="rounded-lg bg-white border border-gray-200 p-3 space-y-2"
               >
                 {group.map((id: string) => {
                   const app = applicants?.find((a) => a._id === id);
@@ -1472,8 +1472,8 @@ export default function ApplicantsPage() {
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                           similarity >= 0.9
-                            ? "bg-red-100 text-red-700"
-                            : "bg-yellow-100 text-yellow-700"
+                            ? "bg-gray-100 text-gray-700"
+                            : "bg-gray-100 text-gray-700"
                         }`}
                       >
                         {(similarity * 100).toFixed(0)}% match

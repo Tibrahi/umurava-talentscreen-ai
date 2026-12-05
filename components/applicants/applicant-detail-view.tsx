@@ -207,9 +207,9 @@ function formatTimestamp(ts?: string | { $date: string }): string {
 
 function getLevelColor(level?: string): string {
   switch (level) {
-    case "Expert": return "bg-violet-100 text-violet-800 border-violet-200";
-    case "Advanced": return "bg-green-100 text-green-800 border-green-200";
-    case "Intermediate": return "bg-blue-100 text-blue-800 border-blue-200";
+    case "Expert": return "bg-gray-100 text-gray-900 border-gray-200";
+    case "Advanced": return "bg-gray-100 text-gray-900 border-gray-200";
+    case "Intermediate": return "bg-gray-100 text-gray-900 border-gray-200";
     case "Beginner": return "bg-gray-100 text-gray-600 border-gray-200";
     default: return "bg-gray-50 text-gray-500 border-gray-100";
   }
@@ -227,9 +227,9 @@ function getLevelBar(level?: string): number {
 
 function getProficiencyColor(proficiency?: string): string {
   switch (proficiency) {
-    case "Native": return "bg-green-100 text-green-800";
-    case "Fluent": return "bg-blue-100 text-blue-800";
-    case "Conversational": return "bg-yellow-100 text-yellow-800";
+    case "Native": return "bg-gray-100 text-gray-900";
+    case "Fluent": return "bg-gray-100 text-gray-900";
+    case "Conversational": return "bg-gray-100 text-gray-900";
     case "Basic": return "bg-gray-100 text-gray-600";
     default: return "bg-gray-100 text-gray-500";
   }
@@ -237,19 +237,19 @@ function getProficiencyColor(proficiency?: string): string {
 
 function getAvailabilityColor(status?: string): string {
   switch (status) {
-    case "Available": return "bg-green-100 text-green-800 border-green-200";
-    case "Open to Opportunities": return "bg-blue-100 text-blue-800 border-blue-200";
-    case "Not Available": return "bg-red-100 text-red-700 border-red-200";
+    case "Available": return "bg-gray-100 text-gray-900 border-gray-200";
+    case "Open to Opportunities": return "bg-gray-100 text-gray-900 border-gray-200";
+    case "Not Available": return "bg-gray-100 text-gray-700 border-gray-200";
     default: return "bg-gray-100 text-gray-600 border-gray-200";
   }
 }
 
 function getSourceColor(source?: string): string {
   switch (source) {
-    case "excel": return "bg-emerald-100 text-emerald-800";
-    case "csv": return "bg-purple-100 text-purple-800";
-    case "json": return "bg-blue-100 text-blue-800";
-    case "pdf": return "bg-orange-100 text-orange-800";
+    case "excel": return "bg-gray-100 text-gray-900";
+    case "csv": return "bg-gray-100 text-gray-900";
+    case "json": return "bg-gray-100 text-gray-900";
+    case "pdf": return "bg-gray-100 text-gray-900";
     default: return "bg-gray-100 text-gray-600";
   }
 }
@@ -266,13 +266,12 @@ function Section({
   icon: React.ReactNode;
   title: string;
   children: React.ReactNode;
-  accent?: "green" | "blue" | "violet" | "orange" | "gray";
+  accent?: "green" | "violet" | "orange" | "gray"
 }) {
   const accentMap = {
-    green: "bg-green-50 text-green-600",
-    blue: "bg-blue-50 text-blue-600",
-    violet: "bg-violet-50 text-violet-600",
-    orange: "bg-orange-50 text-orange-600",
+    green: "bg-gray-100 text-gray-700",
+    violet: "bg-gray-100 text-gray-700",
+    orange: "bg-gray-100 text-gray-700",
     gray: "bg-gray-100 text-gray-500",
   };
   return (
@@ -355,7 +354,7 @@ export function ApplicantDetailView({
       <div className="bg-black text-white rounded-2xl p-6 sm:p-8 mb-6 relative overflow-hidden">
         {/* Decorative bg */}
         <div className="absolute inset-0 opacity-5 pointer-events-none">
-          <div className="absolute -top-10 -right-10 w-64 h-64 rounded-full bg-green-400" />
+          <div className="absolute -top-10 -right-10 w-64 h-64 rounded-full bg-black" />
           <div className="absolute -bottom-16 -left-10 w-80 h-80 rounded-full bg-white" />
         </div>
 
@@ -367,7 +366,7 @@ export function ApplicantDetailView({
                 {displayName}
               </h1>
               {safeProfile.headline && (
-                <p className="text-green-400 font-semibold text-base sm:text-lg mt-1">
+                <p className="text-gray-500 font-semibold text-base sm:text-lg mt-1">
                   {safeProfile.headline}
                 </p>
               )}
@@ -408,8 +407,8 @@ export function ApplicantDetailView({
                 href={`mailto:${displayEmail}`}
                 className="flex items-center gap-2.5 text-gray-200 hover:text-white transition group"
               >
-                <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-green-500/20">
-                  <Mail className="w-4 h-4 text-green-400" />
+                <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-black/20">
+                  <Mail className="w-4 h-4 text-gray-500" />
                 </div>
                 <span className="text-sm font-medium truncate">
                   {displayEmail}
@@ -419,7 +418,7 @@ export function ApplicantDetailView({
             {applicant.phone && (
               <div className="flex items-center gap-2.5 text-gray-200">
                 <div className="p-1.5 bg-white/10 rounded-lg">
-                  <Phone className="w-4 h-4 text-green-400" />
+                  <Phone className="w-4 h-4 text-gray-500" />
                 </div>
                 <span className="text-sm font-medium">{applicant.phone}</span>
               </div>
@@ -427,7 +426,7 @@ export function ApplicantDetailView({
             {safeProfile.location && (
               <div className="flex items-center gap-2.5 text-gray-200">
                 <div className="p-1.5 bg-white/10 rounded-lg">
-                  <MapPin className="w-4 h-4 text-green-400" />
+                  <MapPin className="w-4 h-4 text-gray-500" />
                 </div>
                 <span className="text-sm font-medium">
                   {safeProfile.location}
@@ -436,7 +435,7 @@ export function ApplicantDetailView({
             )}
             <div className="flex items-center gap-2.5 text-gray-200">
               <div className="p-1.5 bg-white/10 rounded-lg">
-                <Briefcase className="w-4 h-4 text-green-400" />
+                <Briefcase className="w-4 h-4 text-gray-500" />
               </div>
               <span className="text-sm font-medium">
                 {applicant.yearsOfExperience ?? 0} years of experience
@@ -445,7 +444,7 @@ export function ApplicantDetailView({
             {safeProfile.availability?.type && (
               <div className="flex items-center gap-2.5 text-gray-200">
                 <div className="p-1.5 bg-white/10 rounded-lg">
-                  <Clock className="w-4 h-4 text-green-400" />
+                  <Clock className="w-4 h-4 text-gray-500" />
                 </div>
                 <span className="text-sm font-medium">
                   {safeProfile.availability.type}
@@ -473,7 +472,7 @@ export function ApplicantDetailView({
                   href={safeProfile.socialLinks.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-blue-600/30 rounded-lg text-sm font-medium text-gray-200 hover:text-white transition"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-black/30 rounded-lg text-sm font-medium text-gray-200 hover:text-white transition"
                 >
                   <LinkedinIcon className="w-4 h-4" />
                   LinkedIn
@@ -495,7 +494,7 @@ export function ApplicantDetailView({
                   href={safeProfile.socialLinks.portfolio}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-green-600/30 rounded-lg text-sm font-medium text-gray-200 hover:text-white transition"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-black/30 rounded-lg text-sm font-medium text-gray-200 hover:text-white transition"
                 >
                   <Globe className="w-4 h-4" />
                   Portfolio
@@ -514,28 +513,28 @@ export function ApplicantDetailView({
             value: `${applicant.yearsOfExperience ?? 0}y`,
             sub: "Total years",
             icon: <Briefcase className="w-5 h-5" />,
-            color: "text-green-600 bg-green-50",
+            color: "text-gray-700 bg-white",
           },
           {
             label: "Skills",
             value: safeProfile.skills?.length ?? 0,
             sub: "Technologies",
             icon: <Code className="w-5 h-5" />,
-            color: "text-blue-600 bg-blue-50",
+            color: "text-gray-700 bg-white",
           },
           {
             label: "Projects",
             value: safeProfile.projects?.length ?? 0,
             sub: "Portfolio items",
             icon: <FolderOpen className="w-5 h-5" />,
-            color: "text-violet-600 bg-violet-50",
+            color: "text-gray-700 bg-white",
           },
           {
             label: "Roles",
             value: safeProfile.experience?.length ?? 0,
             sub: "Past positions",
             icon: <Building2 className="w-5 h-5" />,
-            color: "text-orange-600 bg-orange-50",
+            color: "text-gray-700 bg-white",
           },
         ].map((stat) => (
           <div
@@ -568,11 +567,11 @@ export function ApplicantDetailView({
                 {safeProfile.skills.map((skill, idx) => (
                   <div
                     key={idx}
-                    className="group relative bg-gray-50 rounded-xl p-3.5 border border-gray-100 hover:border-green-200 hover:bg-green-50/40 transition-all duration-200"
+                    className="group relative bg-gray-50 rounded-xl p-3.5 border border-gray-100 hover:border-gray-200 hover:bg-white/40 transition-all duration-200"
                   >
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-gray-700 flex-shrink-0" />
                         <span className="font-semibold text-gray-900 text-sm truncate">
                           {skill.name}
                         </span>
@@ -590,7 +589,7 @@ export function ApplicantDetailView({
                     {/* Progress bar */}
                     <div className="w-full bg-gray-200 rounded-full h-1.5 mt-1">
                       <div
-                        className="h-1.5 rounded-full bg-gradient-to-r from-green-400 to-green-600 transition-all duration-700"
+                        className="h-1.5 rounded-full bg-gradient-to-r from-gray-200 to-gray-200 transition-all duration-700"
                         style={{ width: `${getLevelBar(skill.level)}%` }}
                       />
                     </div>
@@ -612,7 +611,7 @@ export function ApplicantDetailView({
             <Section
               icon={<Languages className="w-5 h-5" />}
               title="Languages"
-              accent="blue"
+              accent="gray"
             >
               <div className="space-y-3">
                 {safeProfile.languages.map((lang, idx) => (
@@ -621,7 +620,7 @@ export function ApplicantDetailView({
                     className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100"
                   >
                     <div className="flex items-center gap-2">
-                      <Globe className="w-4 h-4 text-blue-500" />
+                      <Globe className="w-4 h-4 text-gray-700" />
                       <span className="font-semibold text-sm text-gray-900">
                         {lang.name}
                       </span>
@@ -655,24 +654,24 @@ export function ApplicantDetailView({
               {safeProfile.experience.map((exp, idx) => (
                 <div
                   key={idx}
-                  className="relative pl-6 border-l-2 border-green-100 pb-2 last:pb-0"
+                  className="relative pl-6 border-l-2 border-gray-200 pb-2 last:pb-0"
                 >
-                  <div className="absolute w-3 h-3 bg-green-500 rounded-full -left-[7px] top-1.5 border-2 border-white shadow-sm" />
+                  <div className="absolute w-3 h-3 bg-black rounded-full -left-[7px] top-1.5 border-2 border-white shadow-sm" />
                   {exp.isCurrent && (
-                    <div className="absolute w-2 h-2 bg-green-400 rounded-full -left-[6px] top-2 animate-ping opacity-50" />
+                    <div className="absolute w-2 h-2 bg-black rounded-full -left-[6px] top-2 animate-ping opacity-50" />
                   )}
                   <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
                     <h3 className="text-base sm:text-lg font-bold text-gray-900 leading-tight">
                       {exp.role}
                     </h3>
                     {exp.isCurrent && (
-                      <span className="text-xs bg-green-100 text-green-800 font-semibold px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-xs bg-gray-100 text-gray-900 font-semibold px-2 py-0.5 rounded-full flex-shrink-0">
                         Current
                       </span>
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <span className="text-green-700 font-semibold text-sm">
+                    <span className="text-gray-700 font-semibold text-sm">
                       {exp.company}
                     </span>
                     <span className="text-gray-300">·</span>
@@ -711,23 +710,23 @@ export function ApplicantDetailView({
           <Section
             icon={<GraduationCap className="w-5 h-5" />}
             title="Education"
-            accent="blue"
+            accent="gray"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {safeProfile.education.map((edu, idx) => (
                 <div
                   key={idx}
-                  className="p-5 bg-gradient-to-br from-blue-50 to-white rounded-xl border border-blue-100 hover:border-blue-200 transition-colors"
+                  className="p-5 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-200 hover:border-gray-200 transition-colors"
                 >
                   <div className="flex items-start gap-3 mb-2">
-                    <div className="p-2 bg-blue-100 rounded-lg flex-shrink-0">
-                      <BookOpen className="w-4 h-4 text-blue-600" />
+                    <div className="p-2 bg-gray-100 rounded-lg flex-shrink-0">
+                      <BookOpen className="w-4 h-4 text-gray-700" />
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-bold text-gray-900 text-sm leading-snug">
                         {edu.degree}
                       </h3>
-                      <p className="text-blue-700 font-semibold text-sm mt-0.5">
+                      <p className="text-gray-700 font-semibold text-sm mt-0.5">
                         {edu.institution}
                       </p>
                     </div>
@@ -741,7 +740,7 @@ export function ApplicantDetailView({
                     </p>
                   )}
                   {(edu.startYear || edu.endYear) && (
-                    <div className="flex items-center gap-1.5 ml-11 mt-2 pt-2 border-t border-blue-100">
+                    <div className="flex items-center gap-1.5 ml-11 mt-2 pt-2 border-t border-gray-200">
                       <Calendar className="w-3.5 h-3.5 text-gray-400" />
                       <span className="text-xs text-gray-500 font-medium">
                         {edu.startYear ?? "N/A"} — {edu.endYear ?? "Present"}
@@ -767,17 +766,17 @@ export function ApplicantDetailView({
               {safeProfile.certifications.map((cert, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-3 p-4 bg-orange-50/60 rounded-xl border border-orange-100 hover:border-orange-200 transition-colors"
+                  className="flex items-start gap-3 p-4 bg-white/60 rounded-xl border border-gray-200 hover:border-gray-200 transition-colors"
                 >
-                  <div className="p-2 bg-orange-100 rounded-lg flex-shrink-0">
-                    <Star className="w-4 h-4 text-orange-600" />
+                  <div className="p-2 bg-gray-100 rounded-lg flex-shrink-0">
+                    <Star className="w-4 h-4 text-gray-700" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-bold text-gray-900 text-sm">
                       {cert.name}
                     </h3>
                     {cert.issuer && (
-                      <p className="text-orange-700 text-xs font-semibold mt-0.5">
+                      <p className="text-gray-700 text-xs font-semibold mt-0.5">
                         {cert.issuer}
                       </p>
                     )}
@@ -809,7 +808,7 @@ export function ApplicantDetailView({
               {safeProfile.projects.map((proj, idx) => (
                 <div
                   key={idx}
-                  className="p-5 bg-violet-50/40 rounded-xl border border-violet-100 hover:border-violet-200 transition-colors flex flex-col"
+                  className="p-5 bg-white/40 rounded-xl border border-gray-200 hover:border-gray-200 transition-colors flex flex-col"
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <h3 className="font-bold text-gray-900 text-sm leading-snug">
@@ -820,15 +819,15 @@ export function ApplicantDetailView({
                         href={proj.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 bg-violet-100 hover:bg-violet-200 rounded-lg transition-colors flex-shrink-0"
+                        className="p-1.5 bg-gray-100 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
                         title="View project"
                       >
-                        <ExternalLink className="w-3.5 h-3.5 text-violet-600" />
+                        <ExternalLink className="w-3.5 h-3.5 text-gray-700" />
                       </a>
                     )}
                   </div>
                   {proj.role && (
-                    <p className="text-violet-700 font-semibold text-xs mb-1.5">
+                    <p className="text-gray-700 font-semibold text-xs mb-1.5">
                       {proj.role}
                     </p>
                   )}
@@ -848,7 +847,7 @@ export function ApplicantDetailView({
                       {proj.technologies.map((tech, i) => (
                         <span
                           key={i}
-                          className="text-xs bg-violet-100 text-violet-800 px-2 py-0.5 rounded-full font-medium"
+                          className="text-xs bg-gray-100 text-gray-900 px-2 py-0.5 rounded-full font-medium"
                         >
                           {tech}
                         </span>
@@ -915,7 +914,7 @@ export function ApplicantDetailView({
         {/* Duplicate status */}
         {applicant.isDuplicate && (
           <div className="mt-3 pt-3 border-t border-gray-200 flex items-center gap-2">
-            <span className="text-xs bg-yellow-100 text-yellow-800 font-semibold px-2 py-1 rounded-lg">
+            <span className="text-xs bg-gray-100 text-gray-900 font-semibold px-2 py-1 rounded-lg">
               ⚠ Marked as duplicate
             </span>
             {applicant.duplicateOf && (

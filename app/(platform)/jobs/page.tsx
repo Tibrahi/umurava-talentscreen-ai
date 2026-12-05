@@ -55,7 +55,7 @@ function FieldGroup({ label, required, children }: { label: string; required?: b
           textTransform: "uppercase",
         }}
       >
-        {label} {required && <span style={{ color: "#2563EB" }}>*</span>}
+        {label} {required && <span style={{ color: "#000000" }}>*</span>}
       </label>
       {children}
     </div>
@@ -66,7 +66,7 @@ const inputStyle = {
   width: "100%",
   padding: "10px 12px",
   borderRadius: "10px",
-  border: "1.5px solid rgba(37, 99, 235, 0.14)",
+  border: "1.5px solid rgba(0, 0, 0, 0.12)",
   fontSize: "14px",
   color: "#000000",
   background: "white",
@@ -204,7 +204,7 @@ export default function JobsPage() {
           style={{
             background: "white",
             borderRadius: "20px",
-            border: "1px solid rgba(37, 99, 235, 0.14)",
+            border: "1px solid rgba(0, 0, 0, 0.12)",
             overflow: "hidden",
             boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
           }}
@@ -233,7 +233,7 @@ export default function JobsPage() {
                   justifyContent: "center",
                 }}
               >
-                <Briefcase style={{ width: "18px", height: "18px", color: "rgba(37, 99, 235, 0.14)" }} />
+                <Briefcase style={{ width: "18px", height: "18px", color: "rgba(0, 0, 0, 0.12)" }} />
               </div>
               <div>
                 <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "white" }}>{title}</h2>
@@ -260,7 +260,7 @@ export default function JobsPage() {
               {/* File upload zone */}
               <div
                 style={{
-                  border: "2px dashed rgba(37, 99, 235, 0.14)",
+                  border: "2px dashed rgba(0, 0, 0, 0.12)",
                   borderRadius: "12px",
                   padding: "16px 20px",
                   marginBottom: "20px",
@@ -268,7 +268,7 @@ export default function JobsPage() {
                   alignItems: "center",
                   gap: "12px",
                   background: uploadedFile ? "#FFFFFF" : "#FFFFFF",
-                  borderColor: uploadedFile ? "#2563EB" : "rgba(37, 99, 235, 0.14)",
+                  borderColor: uploadedFile ? "#000000" : "rgba(0, 0, 0, 0.12)",
                   transition: "all 0.2s",
                 }}
               >
@@ -284,7 +284,7 @@ export default function JobsPage() {
                     flexShrink: 0,
                   }}
                 >
-                  <FileText style={{ width: "18px", height: "18px", color: uploadedFile ? "#2563EB" : "#2563EB" }} />
+                  <FileText style={{ width: "18px", height: "18px", color: uploadedFile ? "#000000" : "#000000" }} />
                 </div>
                 <div style={{ flex: 1 }}>
                   {uploadedFile ? (
@@ -316,13 +316,13 @@ export default function JobsPage() {
                         width: "28px",
                         height: "28px",
                         borderRadius: "6px",
-                        border: "1px solid rgba(37, 99, 235, 0.14)",
+                        border: "1px solid rgba(0, 0, 0, 0.12)",
                         background: "white",
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        color: "#2563EB",
+                        color: "#000000",
                       }}
                     >
                       <X style={{ width: "12px", height: "12px" }} />
@@ -338,7 +338,7 @@ export default function JobsPage() {
                       gap: "6px",
                       padding: "7px 14px",
                       borderRadius: "8px",
-                      border: "1px solid rgba(37, 99, 235, 0.14)",
+                      border: "1px solid rgba(0, 0, 0, 0.12)",
                       background: "white",
                       cursor: "pointer",
                       fontSize: "12px",
@@ -368,8 +368,8 @@ export default function JobsPage() {
                       onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                       placeholder="e.g. Senior Backend Engineer"
                       required
-                      onFocus={(e) => (e.target.style.borderColor = "#2563EB")}
-                      onBlur={(e) => (e.target.style.borderColor = "rgba(37, 99, 235, 0.14)")}
+                      onFocus={(e) => (e.target.style.borderColor = "#000000")}
+                      onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                     />
                   </FieldGroup>
 
@@ -383,7 +383,7 @@ export default function JobsPage() {
                           transform: "translateY(-50%)",
                           width: "14px",
                           height: "14px",
-                          color: "#2563EB",
+                          color: "#000000",
                         }}
                       />
                       <input
@@ -391,8 +391,8 @@ export default function JobsPage() {
                         value={form.location}
                         onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
                         placeholder="e.g. Kigali, Rwanda"
-                        onFocus={(e) => (e.target.style.borderColor = "#2563EB")}
-                        onBlur={(e) => (e.target.style.borderColor = "rgba(37, 99, 235, 0.14)")}
+                        onFocus={(e) => (e.target.style.borderColor = "#000000")}
+                        onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                       />
                     </div>
                   </FieldGroup>
@@ -420,7 +420,7 @@ export default function JobsPage() {
                           transform: "translateY(-50%)",
                           width: "14px",
                           height: "14px",
-                          color: "#2563EB",
+                          color: "#000000",
                         }}
                       />
                       <input
@@ -431,8 +431,8 @@ export default function JobsPage() {
                         value={experienceDraft}
                         onChange={(e) => setExperienceDraft(e.target.value)}
                         placeholder="e.g. 3"
-                        onFocus={(e) => (e.target.style.borderColor = "#2563EB")}
-                        onBlur={(e) => (e.target.style.borderColor = "rgba(37, 99, 235, 0.14)")}
+                        onFocus={(e) => (e.target.style.borderColor = "#000000")}
+                        onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                       />
                     </div>
                   </FieldGroup>
@@ -447,7 +447,7 @@ export default function JobsPage() {
                           transform: "translateY(-50%)",
                           width: "14px",
                           height: "14px",
-                          color: "#2563EB",
+                          color: "#000000",
                         }}
                       />
                       <input
@@ -455,8 +455,8 @@ export default function JobsPage() {
                         value={form.education}
                         onChange={(e) => setForm((p) => ({ ...p, education: e.target.value }))}
                         placeholder="e.g. Bachelor's in Computer Science"
-                        onFocus={(e) => (e.target.style.borderColor = "#2563EB")}
-                        onBlur={(e) => (e.target.style.borderColor = "rgba(37, 99, 235, 0.14)")}
+                        onFocus={(e) => (e.target.style.borderColor = "#000000")}
+                        onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                       />
                     </div>
                   </FieldGroup>
@@ -471,7 +471,7 @@ export default function JobsPage() {
                           transform: "translateY(-50%)",
                           width: "14px",
                           height: "14px",
-                          color: "#2563EB",
+                          color: "#000000",
                         }}
                       />
                       <input
@@ -479,8 +479,8 @@ export default function JobsPage() {
                         value={skillDraft}
                         onChange={(e) => setSkillDraft(e.target.value)}
                         placeholder="Node.js, React, TypeScript"
-                        onFocus={(e) => (e.target.style.borderColor = "#2563EB")}
-                        onBlur={(e) => (e.target.style.borderColor = "rgba(37, 99, 235, 0.14)")}
+                        onFocus={(e) => (e.target.style.borderColor = "#000000")}
+                        onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                       />
                     </div>
                     {/* Skill preview pills */}
@@ -519,10 +519,10 @@ export default function JobsPage() {
                     onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                     placeholder="Describe the role, responsibilities, and requirements…&#10;&#10;This text — together with all applicant profiles — will be sent to the selected OpenRouter model for screening."
                     required
-                    onFocus={(e) => (e.target.style.borderColor = "#2563EB")}
-                    onBlur={(e) => (e.target.style.borderColor = "rgba(37, 99, 235, 0.14)")}
+                    onFocus={(e) => (e.target.style.borderColor = "#000000")}
+                    onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                   />
-                  <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#2563EB" }}>
+                  <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#000000" }}>
                     The selected AI model reads the full description along with every candidate profile in a single evaluation pass.
                   </p>
                 </FieldGroup>
@@ -538,7 +538,7 @@ export default function JobsPage() {
                       padding: "11px 20px",
                       borderRadius: "10px",
                       border: "none",
-                      background: "linear-gradient(135deg, #2563EB, #000000)",
+                      background: "linear-gradient(135deg, #000000, #000000)",
                       color: "white",
                       fontWeight: 700,
                       fontSize: "14px",
@@ -556,7 +556,7 @@ export default function JobsPage() {
                       style={{
                         padding: "11px 18px",
                         borderRadius: "10px",
-                        border: "1.5px solid rgba(37, 99, 235, 0.14)",
+                        border: "1.5px solid rgba(0, 0, 0, 0.12)",
                         background: "white",
                         fontWeight: 600,
                         fontSize: "14px",
@@ -590,13 +590,13 @@ export default function JobsPage() {
             <div
               style={{
                 borderRadius: "16px",
-                border: "2px dashed rgba(37, 99, 235, 0.14)",
+                border: "2px dashed rgba(0, 0, 0, 0.12)",
                 background: "#FFFFFF",
                 padding: "48px 20px",
                 textAlign: "center",
               }}
             >
-              <Briefcase style={{ width: "36px", height: "36px", color: "rgba(37, 99, 235, 0.14)", margin: "0 auto 12px" }} />
+              <Briefcase style={{ width: "36px", height: "36px", color: "rgba(0, 0, 0, 0.12)", margin: "0 auto 12px" }} />
               <p style={{ margin: "0 0 4px", fontWeight: 600, color: "#000000" }}>No jobs created yet</p>
               <p style={{ margin: 0, fontSize: "13px", color: "#000000" }}>
                 Create your first job opening above to enable AI screening.

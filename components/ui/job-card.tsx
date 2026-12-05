@@ -93,7 +93,7 @@ export function JobCard({
           <div className="flex items-center flex-wrap gap-2 text-sm text-gray-700">
             {/* Employment Types */}
             <span className="inline-flex items-center gap-1">
-              <Briefcase className="h-3.5 w-3.5 text-blue-600" />
+              <Briefcase className="h-3.5 w-3.5 text-gray-700" />
               <span className="font-medium">{employmentTypes.join("; ")}</span>
             </span>
             
@@ -101,7 +101,7 @@ export function JobCard({
             
             {/* Location */}
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+              <MapPin className="h-3.5 w-3.5 text-gray-700" />
               <span className="font-medium">{locationData.formatted}</span>
             </span>
             
@@ -109,7 +109,7 @@ export function JobCard({
             
             {/* Education */}
             <span className="inline-flex items-center gap-1">
-              <BookOpen className="h-3.5 w-3.5 text-amber-600" />
+              <BookOpen className="h-3.5 w-3.5 text-gray-700" />
               <span className="font-medium">{job.education}</span>
             </span>
             
@@ -117,7 +117,7 @@ export function JobCard({
             
             {/* Experience */}
             <span className="inline-flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-red-600" />
+              <Zap className="h-3.5 w-3.5 text-gray-700" />
               <span className="font-medium">{job.minimumExperience}+ yrs</span>
             </span>
           </div>
@@ -134,11 +134,11 @@ export function JobCard({
 
         {/* Key Points Highlighting - minimal */}
         {keyPoints.length > 0 && (
-          <div className="mb-3 p-2 bg-blue-50 rounded border border-blue-100">
+          <div className="mb-3 p-2 bg-white rounded border border-gray-200">
             <div className="flex items-start gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-gray-700 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-xs font-semibold text-blue-900 mb-1">Key Points:</p>
+                <p className="text-xs font-semibold text-gray-900 mb-1">Key Points:</p>
                 <p className="text-xs text-gray-700">
                   {keyPoints.map((point, idx) => (
                     <span key={idx}>
@@ -198,7 +198,7 @@ export function JobCard({
           <Button
             variant="ghost"
             size="sm"
-            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            className="text-gray-700 hover:text-gray-700 hover:bg-white"
             onClick={(e) => {
               e.stopPropagation();
               onDelete();

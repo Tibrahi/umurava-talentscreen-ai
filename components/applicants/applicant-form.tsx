@@ -92,12 +92,12 @@ export function ApplicantForm({
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Error Summary */}
         {errors.length > 0 && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+          <div className="p-4 bg-white border border-gray-200 rounded-lg">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-gray-700 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-red-900">Validation Errors ({errorCount})</h3>
-                <ul className="mt-2 space-y-1 text-sm text-red-800">
+                <h3 className="font-semibold text-gray-900">Validation Errors ({errorCount})</h3>
+                <ul className="mt-2 space-y-1 text-sm text-gray-900">
                   {errors
                     .filter((e) => e.severity === "error")
                     .map((err, idx) => (
@@ -113,12 +113,12 @@ export function ApplicantForm({
 
         {/* Warning Summary */}
         {warnings.length > 0 && (
-          <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <div className="p-4 bg-white border border-gray-200 rounded-lg">
             <div className="flex items-start gap-3">
-              <Info className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <Info className="w-5 h-5 text-gray-700 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-yellow-900">Recommendations</h3>
-                <ul className="mt-2 space-y-1 text-sm text-yellow-800">
+                <h3 className="font-semibold text-gray-900">Recommendations</h3>
+                <ul className="mt-2 space-y-1 text-sm text-gray-900">
                   {warnings.map((warn, idx) => (
                     <li key={idx}>
                       <strong>{warn.field}:</strong> {warn.message}
@@ -143,7 +143,7 @@ export function ApplicantForm({
                 type="text"
                 value={formData.firstName || ""}
                 onChange={(e) => handleChange("firstName", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
                 placeholder="John"
               />
             </div>
@@ -155,7 +155,7 @@ export function ApplicantForm({
                 type="text"
                 value={formData.lastName || ""}
                 onChange={(e) => handleChange("lastName", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
                 placeholder="Doe"
               />
             </div>
@@ -163,13 +163,13 @@ export function ApplicantForm({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email <span className="text-red-600">*</span>
+              Email <span className="text-gray-700">*</span>
             </label>
             <input
               type="email"
               value={formData.email || ""}
               onChange={(e) => handleChange("email", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="john.doe@example.com"
               required
             />
@@ -183,7 +183,7 @@ export function ApplicantForm({
               type="text"
               value={formData.headline || ""}
               onChange={(e) => handleChange("headline", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="Senior Full Stack Engineer"
             />
           </div>
@@ -195,7 +195,7 @@ export function ApplicantForm({
             <textarea
               value={formData.bio || ""}
               onChange={(e) => handleChange("bio", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="Tell us about yourself..."
               rows={3}
             />
@@ -209,7 +209,7 @@ export function ApplicantForm({
               type="text"
               value={formData.location || ""}
               onChange={(e) => handleChange("location", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="San Francisco, CA"
             />
           </div>
@@ -232,7 +232,7 @@ export function ApplicantForm({
                   linkedin: e.target.value,
                 })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="https://linkedin.com/in/..."
             />
           </div>
@@ -250,7 +250,7 @@ export function ApplicantForm({
                   github: e.target.value,
                 })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="https://github.com/..."
             />
           </div>
@@ -268,7 +268,7 @@ export function ApplicantForm({
                   portfolio: e.target.value,
                 })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-400 focus:border-transparent"
               placeholder="https://yourportfolio.com"
             />
           </div>
@@ -289,7 +289,7 @@ export function ApplicantForm({
           <Button
             type="submit"
             disabled={isSubmitting || isLoading || errorCount > 0}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="bg-black hover:bg-black text-white"
           >
             {isSubmitting || isLoading ? "Saving..." : applicant ? "Update Profile" : "Create Profile"}
           </Button>

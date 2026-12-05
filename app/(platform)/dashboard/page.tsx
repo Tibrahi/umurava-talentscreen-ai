@@ -14,27 +14,27 @@ const RECOMMENDATION_CONFIG: Record<
   { bg: string; text: string; dot: string; label: string }
 > = {
   "Strongly Recommend": {
-    bg: "bg-emerald-50 border border-emerald-200",
-    text: "text-emerald-700",
-    dot: "bg-emerald-500",
+    bg: "bg-white border border-gray-200",
+    text: "text-gray-700",
+    dot: "bg-black",
     label: "Strongly Recommend",
   },
   Recommend: {
-    bg: "bg-blue-50 border border-blue-200",
-    text: "text-blue-700",
-    dot: "bg-blue-500",
+    bg: "bg-white border border-gray-200",
+    text: "text-gray-700",
+    dot: "bg-black",
     label: "Recommend",
   },
   Consider: {
-    bg: "bg-amber-50 border border-amber-200",
-    text: "text-amber-700",
-    dot: "bg-amber-500",
+    bg: "bg-white border border-gray-200",
+    text: "text-gray-700",
+    dot: "bg-black",
     label: "Consider",
   },
   "Do Not Recommend": {
-    bg: "bg-red-50 border border-red-200",
-    text: "text-red-700",
-    dot: "bg-red-500",
+    bg: "bg-white border border-gray-200",
+    text: "text-gray-700",
+    dot: "bg-black",
     label: "Do Not Recommend",
   },
 };
@@ -46,12 +46,12 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
   const filled = (score / 100) * circumference;
   const color =
     score >= 75
-      ? "#2563EB"
+      ? "#000000"
       : score >= 50
-      ? "#2563EB"
+      ? "#000000"
       : score >= 30
-      ? "#2563EB"
-      : "#2563EB";
+      ? "#000000"
+      : "#000000";
 
   return (
     <svg width={size} height={size} className="rotate-[-90deg]">
@@ -60,7 +60,7 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="rgba(37, 99, 235, 0.14)"
+        stroke="rgba(0, 0, 0, 0.12)"
         strokeWidth={6}
       />
       <circle
@@ -106,12 +106,12 @@ function SubScoreBar({
   const pct = Math.round((value / max) * 100);
   const color =
     pct >= 75
-      ? "bg-emerald-500"
+      ? "bg-black"
       : pct >= 50
-      ? "bg-blue-500"
+      ? "bg-black"
       : pct >= 30
-      ? "bg-amber-500"
-      : "bg-red-400";
+      ? "bg-black"
+      : "bg-black";
 
   return (
     <div>
@@ -264,12 +264,12 @@ export default function DashboardPage() {
     <>
       <div className="space-y-6 pb-10">
         {/* Header */}
-        <section className="rounded-2xl border border-blue-100 bg-blue-50 p-7 sm:p-8 text-blue-950">
+        <section className="rounded-2xl border border-gray-200 bg-white p-7 sm:p-8 text-gray-900">
           <span className="page-kicker">RECRUITER WORKSPACE</span>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-blue-950">
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900">
             Recruiter Command Center
           </h2>
-          <p className="mt-2 max-w-3xl text-sm text-blue-800 leading-relaxed">
+          <p className="mt-2 max-w-3xl text-sm text-gray-900 leading-relaxed">
             Manage jobs, review applicants, and run explainable screenings with your selected OpenRouter model
             from a single, streamlined dashboard.
           </p>
@@ -320,8 +320,8 @@ export default function DashboardPage() {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     screening.status === "completed"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-blue-100 text-blue-700"
+                      ? "bg-gray-100 text-gray-700"
+                      : "bg-gray-100 text-gray-700"
                   }`}
                 >
                   {screening.status.charAt(0).toUpperCase() +
@@ -683,11 +683,11 @@ export default function DashboardPage() {
 
                   {/* Experience years */}
                   {insight.calculatedExperienceYears !== undefined && (
-                    <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5 flex items-center gap-2">
-                      <svg className="h-4 w-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div className="mb-4 rounded-lg border border-gray-200 bg-white px-4 py-2.5 flex items-center gap-2">
+                      <svg className="h-4 w-4 text-gray-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <span className="text-sm text-blue-700 font-medium">
+                      <span className="text-sm text-gray-700 font-medium">
                         Calculated experience:{" "}
                         <strong>{insight.calculatedExperienceYears} year{insight.calculatedExperienceYears !== 1 ? "s" : ""}</strong>
                       </span>
@@ -704,7 +704,7 @@ export default function DashboardPage() {
                         {insight.matchedSkills.map((skill: string) => (
                           <span
                             key={skill}
-                            className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-medium text-emerald-700"
+                            className="inline-flex items-center gap-1 rounded-md bg-white border border-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700"
                           >
                             <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -726,7 +726,7 @@ export default function DashboardPage() {
                         {insight.missingSkills.map((skill: string) => (
                           <span
                             key={skill}
-                            className="inline-flex items-center gap-1 rounded-md bg-red-50 border border-red-200 px-2 py-0.5 text-xs font-medium text-red-600"
+                            className="inline-flex items-center gap-1 rounded-md bg-white border border-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700"
                           >
                             <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -759,7 +759,7 @@ export default function DashboardPage() {
                       <ul className="space-y-2">
                         {insight.strengths.map((s: string, i: number) => (
                           <li key={i} className="flex items-start gap-2.5 text-sm text-gray-700">
-                            <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                            <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-700">
                               <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                               </svg>
@@ -780,7 +780,7 @@ export default function DashboardPage() {
                       <ul className="space-y-2">
                         {insight.gapsAndRisks.map((g: string, i: number) => (
                           <li key={i} className="flex items-start gap-2.5 text-sm text-gray-700">
-                            <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                            <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-700">
                               <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                               </svg>
