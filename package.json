@@ -12,7 +12,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:check": "tsx scripts/check-db.ts"
+    "db:check": "node scripts/check-db.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",
