@@ -46,12 +46,12 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
   const filled = (score / 100) * circumference;
   const color =
     score >= 75
-      ? "#10b981"
+      ? "#2c67b3"
       : score >= 50
       ? "#3b82f6"
       : score >= 30
-      ? "#f59e0b"
-      : "#ef4444";
+      ? "#2c67b3"
+      : "#2c67b3";
 
   return (
     <svg width={size} height={size} className="rotate-[-90deg]">
@@ -60,7 +60,7 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="#e5e7eb"
+        stroke="#dce8f6"
         strokeWidth={6}
       />
       <circle
@@ -264,12 +264,13 @@ export default function DashboardPage() {
     <>
       <div className="space-y-6 pb-10">
         {/* Header */}
-        <section className="rounded-2xl bg-gradient-to-r from-primary to-blue-700 p-8 text-white shadow-md">
-          <h2 className="text-3xl font-bold tracking-tight">
+        <section className="rounded-2xl border border-blue-100 bg-blue-50 p-7 sm:p-8 text-blue-950">
+          <span className="page-kicker">RECRUITER WORKSPACE</span>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-blue-950">
             Recruiter Command Center
           </h2>
-          <p className="mt-2 max-w-3xl text-sm text-white/90 leading-relaxed">
-            Manage jobs, ingest applicants, and run Gemini-powered rankings
+          <p className="mt-2 max-w-3xl text-sm text-blue-800 leading-relaxed">
+            Manage jobs, review applicants, and run explainable screenings with your selected OpenRouter model
             from a single, streamlined dashboard.
           </p>
         </section>
@@ -630,7 +631,7 @@ export default function DashboardPage() {
                       <path d="M19.467 4.533l-1.8-1.8L16 4.4l1.667 1.667L16 7.733l1.667 1.667 1.8-1.8 1.8 1.8 1.666-1.667-1.666-1.667 1.666-1.667zM8.533 2.667L6.4 7.333 1.733 9.467l4.667 2.133L8.533 16.267l2.134-4.667 4.666-2.133-4.666-2.134z" />
                     </svg>
                     <h4 className="text-sm font-bold uppercase tracking-wider text-gray-900">
-                      Gemini AI Screening Analysis
+                      AI Screening Analysis
                     </h4>
                   </div>
 

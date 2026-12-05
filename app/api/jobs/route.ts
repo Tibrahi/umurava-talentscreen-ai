@@ -1,31 +1,15 @@
 import { NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongoose";
-import { JobModel } from "@/lib/models/job";
+import { listJobs, saveJob } from "@/lib/db/records";
 
 export const runtime = "nodejs";
-
 export async function GET() {
-  try {
-    await connectToDatabase();
-    const jobs = await JobModel.find().sort({ createdAt: -1 }).lean();
-    return NextResponse.json(jobs);
-  } catch (error) {
-    // Returning structured errors helps the UI show actionable setup guidance.
-    const message =
-      error instanceof Error ? error.message : "Unexpected database error while loading jobs.";
-    return NextResponse.json({ message }, { status: 500 });
-  }
+  try { return NextResponse.json(await listJobs()); }
+  catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to load jobs." }, { status: 503 }); }
 }
-
 export async function POST(req: Request) {
   try {
-    await connectToDatabase();
-    const body = await req.json();
-    const created = await JobModel.create(body);
-    return NextResponse.json(created, { status: 201 });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unexpected database error while creating job.";
-    return NextResponse.json({ message }, { status: 500 });
-  }
+    const body = await req.json() as Record<string, unknown>;
+    if (!body.title || !body.description) return NextResponse.json({ message: "Job title and description are required." }, { status: 400 });
+    return NextResponse.json(await saveJob(body), { status: 201 });
+  } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to save job." }, { status: 400 }); }
 }

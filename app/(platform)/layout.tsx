@@ -1,6 +1,10 @@
 import { AppShell } from "@/components/layout/app-shell";
+import { getCurrentUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 // Route-group layout wraps all main product pages in the recruiter dashboard shell.
-export default function PlatformLayout({ children }: { children: React.ReactNode }) {
+export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in");
   return <AppShell>{children}</AppShell>;
 }

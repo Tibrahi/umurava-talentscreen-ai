@@ -1,104 +1,25 @@
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
-import { connectToDatabase } from "@/lib/mongoose";
-import { JobModel } from "@/lib/models/job";
-import { ApplicantModel } from "@/lib/models/applicant";
-import { ScreeningResultModel } from "@/lib/models/screening-result";
-import { buildFallbackShortlist, isGeminiQuotaError, runGeminiScreening } from "@/lib/gemini";
+import { createScreening, finishScreening, getJob, listApplicants } from "@/lib/db/records";
+import { runOpenRouterScreening } from "@/lib/screening";
 
 export const runtime = "nodejs";
-
 export async function POST(req: Request) {
   try {
-    await connectToDatabase();
-    const body = (await req.json()) as { jobId: string; topN: 10 | 20; applicantIds?: string[] };
-
-    const job = await JobModel.findById(body.jobId).lean();
+    const body = await req.json() as { jobId: string; topN: 10 | 20; applicantIds?: string[] };
+    const job = await getJob(body.jobId);
     if (!job) return NextResponse.json({ message: "Job not found." }, { status: 404 });
-
-    const applicants = await ApplicantModel.find(
-      body.applicantIds?.length ? { _id: { $in: body.applicantIds } } : {}
-    ).lean();
-    if (!applicants.length) {
-      return NextResponse.json({ message: "No applicants available for screening." }, { status: 400 });
-    }
-
-    const screening = await ScreeningResultModel.create({
-      jobId: job._id,
-      topN: body.topN,
-      status: "processing",
-      rankedCandidates: [],
-    });
-
-    const screeningInput = {
-      job: {
-        title: job.title,
-        description: job.description,
-        requiredSkills: job.requiredSkills,
-        minimumExperience: job.minimumExperience,
-        education: job.education,
-      },
-      applicants: applicants.map((applicant) => ({
-        _id: String(applicant._id),
-        fullName: applicant.fullName,
-        yearsOfExperience: applicant.yearsOfExperience,
-        education: applicant.education,
-        skills: applicant.skills,
-        summary: applicant.summary,
-        resumeText: applicant.resumeText,
-        profileData: applicant.profileData,
-      })),
-      topN: body.topN,
+    let candidates = await listApplicants();
+    if (body.applicantIds?.length) candidates = candidates.filter((item) => body.applicantIds?.includes(item._id));
+    if (!candidates.length) return NextResponse.json({ message: "No applicants available for screening." }, { status: 400 });
+    const screening = await createScreening(job.id, body.topN === 20 ? 20 : 10);
+    const input = {
+      job: { title: String(job.title ?? ""), description: String(job.description ?? ""), requiredSkills: (job.requiredSkills as string[]) ?? [], minimumExperience: Number(job.minimumExperience ?? 0), education: String(job.education ?? "") },
+      applicants: candidates.map((a) => ({ _id: a._id, fullName: String(a.fullName ?? ""), email: String(a.email ?? ""), yearsOfExperience: Number(a.yearsOfExperience ?? 0), education: String(a.education ?? ""), skills: (a.skills as string[]) ?? [], summary: String(a.summary ?? ""), structuredProfile: a.structuredProfile as Record<string, unknown>, profileData: a.profileData as Record<string, unknown> })),
+      topN: body.topN === 20 ? 20 as const : 10 as const,
     };
-
-    let aiResult: Awaited<ReturnType<typeof runGeminiScreening>>;
-    let usedFallback = false;
-    try {
-      aiResult = await runGeminiScreening(screeningInput);
-    } catch (error) {
-      if (!isGeminiQuotaError(error)) throw error;
-      aiResult = buildFallbackShortlist(screeningInput);
-      usedFallback = true;
-    }
-
-    screening.status = "completed";
-    screening.rankedCandidates = aiResult.shortlist
-      .filter((candidate) => mongoose.Types.ObjectId.isValid(candidate.candidateId))
-      .map((candidate, index) => {
-        // Fix: Use the correct property name from ShortlistItem.
-        // If your ShortlistItem type does NOT have 'gaps', but has 'gapsAndRisks', use that.
-        // If it has neither, fallback to an empty array.
-        let gapsValue: string[] = [];
-        if ("gapsAndRisks" in candidate) {
-          gapsValue = candidate.gapsAndRisks ?? [];
-        } else if ("gaps" in candidate) {
-          gapsValue = (candidate as any).gaps ?? [];
-        }
-
-        return {
-          applicantId: new mongoose.Types.ObjectId(candidate.candidateId),
-          rank: candidate.rank || index + 1,
-          matchScore: Math.max(0, Math.min(100, candidate.matchScore)),
-          strengths: candidate.strengths ?? [],
-          gapsAndRisks: gapsValue,
-          explanation: candidate.explanation ?? "",
-          recommendation: candidate.recommendation ?? "Consider",
-        };
-      });
-    await screening.save();
-
-    const updated = await ScreeningResultModel.findById(screening._id).lean();
-    if (usedFallback) {
-      return NextResponse.json({
-        ...updated,
-        message:
-          "Gemini quota exceeded. Fallback scoring was used for this screening. Update your Gemini billing/quota for full AI reasoning.",
-      });
-    }
+    const result = await runOpenRouterScreening(input);
+    const ranked = result.shortlist.map((candidate) => ({ applicantId: candidate.candidateId, rank: candidate.rank, matchScore: candidate.matchScore, strengths: candidate.strengths, gapsAndRisks: candidate.gapsAndRisks, explanation: candidate.explanation, recommendation: candidate.recommendation }));
+    const updated = await finishScreening(screening.id, ranked);
     return NextResponse.json(updated);
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unexpected error while running screening.";
-    return NextResponse.json({ message }, { status: 500 });
-  }
+  } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to run screening." }, { status: 500 }); }
 }

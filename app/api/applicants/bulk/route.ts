@@ -1,40 +1,18 @@
 import { NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongoose";
-import { ApplicantModel } from "@/lib/models/applicant";
+import { saveApplicant } from "@/lib/db/records";
 import { normalizeApplicantPayload } from "@/lib/normalize-applicant";
 
 export const runtime = "nodejs";
-
 export async function POST(req: Request) {
   try {
-    await connectToDatabase();
-    const body = (await req.json()) as { applicants: Array<Record<string, unknown>> };
-    const applicants = body.applicants ?? [];
-    const uniqueByEmail = new Map<string, Record<string, unknown>>();
-    applicants.forEach((item) => {
+    const body = await req.json() as { applicants?: Array<Record<string, unknown>> };
+    const records = body.applicants ?? [];
+    const unique = new Map<string, Record<string, unknown>>();
+    for (const item of records) {
       const normalized = normalizeApplicantPayload(item);
-      uniqueByEmail.set(normalized.email, item);
-    });
-
-    await Promise.all(
-      Array.from(uniqueByEmail.values()).map((item) => {
-        const normalized = normalizeApplicantPayload(item);
-        return ApplicantModel.findOneAndUpdate(
-          { email: normalized.email },
-          { ...normalized, source: item.source ?? "csv" },
-          { upsert: true, setDefaultsOnInsert: true }
-        );
-      })
-    );
-
-    return NextResponse.json({
-      insertedCount: uniqueByEmail.size,
-      receivedCount: applicants.length,
-      deduplicated: applicants.length - uniqueByEmail.size,
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unexpected error while bulk uploading applicants.";
-    return NextResponse.json({ message }, { status: 500 });
-  }
+      unique.set(normalized.email.toLowerCase(), { ...normalized, source: item.source ?? "csv" });
+    }
+    for (const data of unique.values()) await saveApplicant(data);
+    return NextResponse.json({ insertedCount: unique.size, receivedCount: records.length, deduplicated: records.length - unique.size });
+  } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to import applicants." }, { status: 400 }); }
 }

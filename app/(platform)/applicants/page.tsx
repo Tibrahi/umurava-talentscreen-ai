@@ -24,7 +24,6 @@ import {
   calculateDuplicateSimilarity,
   mergeApplicants,
 } from "@/lib/duplicate-detection";
-import { DataMigrationPanel } from "@/components/applicants/data-migration-panel";
 import { ApplicantDetailModal } from "@/components/applicants/applicant-detail-modal";
 import type { Applicant, StructuredProfile } from "@/lib/types";
 import {
@@ -898,12 +897,11 @@ export default function ApplicantsPage() {
       {applicantsError && (
         <ActionMessage
           type="error"
-          message="Could not load applicants. Set MONGODB_URI in .env.local and restart dev server."
+          message="Could not load applicants. Check DATABASE_URL and run npm run db:check."
         />
       )}
 
       {/* Data Migration Panel */}
-      {applicants && applicants.length > 0 && <DataMigrationPanel />}
 
       {/* ─── Upload Section ──────────────────────────────────────────────── */}
       <section className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">

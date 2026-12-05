@@ -1,25 +1,7 @@
 import { NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongoose";
-import { JobModel } from "@/lib/models/job";
-import { ApplicantModel } from "@/lib/models/applicant";
-import { ScreeningResultModel } from "@/lib/models/screening-result";
-
+import { dashboardCounts } from "@/lib/db/records";
 export const runtime = "nodejs";
-
 export async function GET() {
-  await connectToDatabase();
-
-  const [jobs, applicants, screenings, latest] = await Promise.all([
-    JobModel.countDocuments(),
-    ApplicantModel.countDocuments(),
-    ScreeningResultModel.countDocuments(),
-    ScreeningResultModel.findOne().sort({ createdAt: -1 }).lean(),
-  ]);
-
-  return NextResponse.json({
-    jobs,
-    applicants,
-    screenings,
-    latestScreeningAt: latest?.createdAt,
-  });
+  try { return NextResponse.json(await dashboardCounts()); }
+  catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to load dashboard." }, { status: 503 }); }
 }

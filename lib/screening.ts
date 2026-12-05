@@ -1,25 +1,26 @@
 /**
  * Umurava AI — Candidate Screening Engine
  *
- * Architecture (two-layer, anti-hallucination):
+ * Architecture (two-layer, evidence-grounded):
  * ─────────────────────────────────────────────
  * Layer 1 — Deterministic Scorer (TypeScript, no AI)
  *   • Reads structuredProfile from real Atlas documents
  *   • Computes all numeric scores mathematically
  *   • Produces matchedSkills / missingSkills / recommendation
- *   • This layer is the source of truth — Gemini cannot change any number
+ *   • This layer is the source of truth — OpenRouter cannot change any number
  *
- * Layer 2 — Narrative Writer (Gemini 2.0 Flash)
+ * Layer 2 — Narrative Writer (OpenRouter 2.0 Flash)
  *   • Receives pre-computed scores as immutable facts
  *   • Is ONLY asked to write explanation, strengths[], gapsAndRisks[]
  *   • Prompt explicitly forbids inventing or modifying scores
- *   • On quota / network failure → template fallback (no Gemini needed)
+ *   • On quota / network failure → template fallback (no OpenRouter needed)
  *
- * Result: every score is grounded in real MongoDB data. Gemini can only
+ * Result: every score is grounded in real PostgreSQL data. OpenRouter can only
  * colour the narrative, never manufacture a number.
  */
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { getAiSettings } from "@/lib/db/records";
+import { decryptSecret } from "@/lib/security";
 
 // ─────────────────────────────────────────────────────────────
 // Public types
@@ -55,7 +56,7 @@ export interface ShortlistItem {
   candidateId: string;
   rank: number;
 
-  // Scores — set by deterministic layer, never by Gemini
+  // Scores — set by deterministic layer, never by OpenRouter
   matchScore: number;
   skillsScore: number;
   experienceScore: number;
@@ -67,13 +68,13 @@ export interface ShortlistItem {
   missingSkills: string[];
   calculatedExperienceYears: number;
 
-  // Narrative — written by Gemini (or fallback template)
+  // Narrative — written by OpenRouter (or fallback template)
   explanation: string;
   strengths: string[];
   gapsAndRisks: string[];
 
   recommendation: "Strongly Recommend" | "Recommend" | "Consider" | "Do Not Recommend";
-  scoredBy: "deterministic+gemini" | "deterministic+fallback";
+  scoredBy: "deterministic+openrouter" | "deterministic+fallback";
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -262,7 +263,7 @@ function scoreApplicant(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Layer 2 — Narrative template fallback (no Gemini needed)
+// Layer 2 — Narrative template fallback (no OpenRouter needed)
 // ─────────────────────────────────────────────────────────────
 
 function buildTemplateNarrative(
@@ -315,14 +316,14 @@ function buildTemplateNarrative(
     gapsAndRisks.length > 0
       ? `Key gap(s): ${gapsAndRisks[0]}.`
       : "No critical gaps identified.",
-    "Scores derived from MongoDB structured profile data.",
+    "Scores derived from PostgreSQL structured profile data.",
   ].join(" ");
 
   return { explanation, strengths, gapsAndRisks };
 }
 
 // ─────────────────────────────────────────────────────────────
-// Layer 2 — Gemini narrative prompt (scores are immutable facts)
+// Layer 2 — OpenRouter narrative prompt (scores are immutable facts)
 // ─────────────────────────────────────────────────────────────
 
 const NARRATIVE_SYSTEM_PROMPT = `
@@ -417,10 +418,10 @@ Write narrative for all ${scored.length} candidates listed above.`;
 }
 
 // ─────────────────────────────────────────────────────────────
-// Gemini quota-error detection
+// OpenRouter quota-error detection
 // ─────────────────────────────────────────────────────────────
 
-export const isGeminiQuotaError = (error: unknown): boolean => {
+export const isOpenRouterQuotaError = (error: unknown): boolean => {
   const msg = error instanceof Error ? error.message : String(error);
   return msg.includes("429") || msg.toLowerCase().includes("quota") || msg.toLowerCase().includes("rate limit");
 };
@@ -429,7 +430,7 @@ export const isGeminiQuotaError = (error: unknown): boolean => {
 // Public API — main entry point
 // ─────────────────────────────────────────────────────────────
 
-export const runGeminiScreening = async (
+export const runOpenRouterScreening = async (
   input: ScreeningInput
 ): Promise<{ shortlist: ShortlistItem[] }> => {
   // ── Step 1: Score all applicants deterministically ───────
@@ -440,26 +441,23 @@ export const runGeminiScreening = async (
     .sort((a, b) => b.matchScore - a.matchScore)
     .slice(0, input.topN);
 
-  // ── Step 3: Attempt Gemini narrative generation ──────────
+  // ── Step 3: Generate evidence-bound narrative with the admin-selected model ──
   let narrativeMap: Record<string, Pick<ShortlistItem, "explanation" | "strengths" | "gapsAndRisks">> = {};
   let scoredBy: ShortlistItem["scoredBy"] = "deterministic+fallback";
 
-  if (process.env.GEMINI_API_KEY) {
+  const settings = await getAiSettings();
+  if (settings?.openrouterKeyEncrypted && settings.openrouterModel) {
     try {
-      const client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model  = client.getGenerativeModel({
-        model: "gemini-2.0-flash",
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.15,
-          topP: 0.85,
-          maxOutputTokens: 8192,
-        },
+      const apiKey = decryptSecret(settings.openrouterKeyEncrypted);
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "HTTP-Referer": process.env.APP_URL || "http://localhost:3000", "X-Title": "Umurava TalentScreen AI" },
+        body: JSON.stringify({ model: settings.openrouterModel, temperature: 0.15, max_tokens: 8192, response_format: { type: "json_object" }, messages: [{ role: "user", content: buildNarrativePrompt(topScored, input.job) }] }),
+        signal: AbortSignal.timeout(45000),
       });
-
-      const prompt   = buildNarrativePrompt(topScored, input.job);
-      const response = await model.generateContent(prompt);
-      const text     = response.response.text().trim()
+      if (!response.ok) throw new Error(`OpenRouter request failed (${response.status}).`);
+      const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
+      const text = (payload.choices?.[0]?.message?.content ?? "").trim()
         .replace(/^```json\s*/i, "")
         .replace(/^```\s*/i, "")
         .replace(/```$/i, "")
@@ -474,10 +472,9 @@ export const runGeminiScreening = async (
           gapsAndRisks: Array.isArray(n.gapsAndRisks) ? n.gapsAndRisks : [],
         };
       }
-      scoredBy = "deterministic+gemini";
+      scoredBy = "deterministic+openrouter";
     } catch (err) {
-      // Gemini failed — fall through to template narratives silently
-      console.warn("[Gemini] Narrative generation failed, using template fallback:", err instanceof Error ? err.message : err);
+      console.warn("[OpenRouter] Narrative generation failed, using evidence-based fallback:", err instanceof Error ? err.message : err);
     }
   }
 
@@ -509,7 +506,6 @@ export const runGeminiScreening = async (
 
 /**
  * Pure deterministic fallback — no AI involved at all.
- * Useful for bulk operations, testing, or when Gemini is intentionally disabled.
  */
 export const buildFallbackShortlist = (
   input: ScreeningInput

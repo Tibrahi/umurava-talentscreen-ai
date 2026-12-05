@@ -1,351 +1,75 @@
 # Umurava TalentScreen AI
 
-<div align="center">
+Recruiting workspace for applicant intake, job management, evidence-based screening, and shortlist review. The application uses Next.js App Router, Neon-hosted PostgreSQL, S3-compatible object storage, and an administrator-selected OpenRouter model.
 
-![Umurava](https://img.shields.io/badge/Umurava-TalentScreen_AI-10b981?style=for-the-badge)
-![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)
-![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
-![MongoDB](https://img.shields.io/badge/MongoDB-7+-47A248?style=flat-square&logo=mongodb)
-![Gemini](https://img.shields.io/badge/Gemini-2.0_Flash-4285F4?style=flat-square&logo=google)
-![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+## Stack
 
-**AI-powered talent screening and shortlisting platform for modern recruitment teams.**
+- Next.js 15 App Router and TypeScript
+- PostgreSQL through Neon and Drizzle ORM
+- S3-compatible storage for original resume files
+- OpenRouter chat completions for optional screening narratives
+- Local PDF text extraction with the open-source `pdf-parse` package
+- Signed HTTP-only sessions with server-side role checks
 
-</div>
+Applicant scores are calculated locally from the stored profile and job criteria. The selected AI model only writes explanations from those pre-computed facts. If no model is configured or the provider is unavailable, the app uses a deterministic explanation fallback.
 
----
+## Setup
 
-# 📖 1. Project Overview
-
-**Umurava TalentScreen AI** is a production-ready prototype built for the **Umurava AI Hackathon**, designed to solve large-scale recruitment challenges using **explainable AI**.
-
-It enables recruiters to:
-
-- Ingest candidates from structured and unstructured sources
-- Evaluate applicants against job requirements
-- Generate a **ranked shortlist (Top 10 / Top 20)**
-- Provide **clear AI-driven reasoning** for every decision
-
-The system ensures:
-
-- Transparency (no hallucinated data)
-- Consistency (deterministic fallback scoring)
-- Human control (AI supports—not replaces—decisions)
-
----
-
-# ❗ 2. Problem Statement
-
-Recruiters face:
-
-- High application volumes
-- Difficulty comparing candidates across formats
-
-This system answers:
-
-> How can AI screen and rank candidates **accurately, transparently, and efficiently**, while keeping hiring decisions human-led?
-
----
-
-# 🎯 3. Core Objectives
-
-- Understand job requirements and candidate profiles
-- Analyze multiple applicants simultaneously
-- Rank candidates using structured scoring
-- Provide **explainable AI outputs (strengths, gaps, reasoning)**
-
----
-
-# 🧩 4. Product Scope
-
-## Scenario 1: Structured Talent Profiles
-- Input: Job + structured applicant schema
-- Output: Ranked shortlist with explanations
-
-## Scenario 2: External Candidate Sources
-- Input:
-  - CSV / Excel uploads
-  - PDF resumes
-  - JSON / API links
-- Output:
-  - Parsed profiles
-  - AI-ranked shortlist
-
----
-
-# ✨ 5. Key Features
-
-## Candidate Ingestion
-- JSON, CSV, Excel, PDF, URL
-- Automatic normalization → `structuredProfile`
-- Resume parsing (PDF → text → inferred skills)
-
-## AI Screening Engine
-- Gemini-powered ranking
-- Multi-candidate batch evaluation
-- Explainable outputs:
-  - Match Score (0–100)
-  - Strengths
-  - Gaps / Risks
-  - Recommendation
-
-## Job Management
-- Create/edit job roles
-- Define:
-  - Skills
-  - Experience
-  - Education
-
-## Recruiter Dashboard
-- Real-time metrics
-- Ranked shortlist view
-- Candidate deep-dive panel
-
-## Duplicate Detection
-- Smart similarity scoring
-- Merge duplicate candidates
-- Data integrity preservation
-
----
-
-# 🧱 6. System Architecture
-
-```
-
-Frontend (Next.js)
-↓
-API Layer (Node.js / Next API Routes)
-↓
-AI Orchestration Layer (Gemini)
-↓
-Database (MongoDB)
-
-```
-
-## Components
-
-### Frontend
-- Dashboard
-- Job management UI
-- Candidate ingestion UI
-- Shortlist visualization
-
-### Backend
-- REST APIs
-- Data processing
-- Screening orchestration
-
-### AI Layer (Gemini - Mandatory)
-- Candidate evaluation
-- Ranking & scoring
-- Explanation generation
-
-### Database
-- Applicants
-- Jobs
-- Screening results
-
----
-
-# 🧠 7. AI Decision Flow
-
-### Step 1: Input Preparation
-- Job requirements structured
-- Candidates normalized into labeled sections
-
-### Step 2: Prompt Construction
-- Multi-candidate batch prompt
-- Strict rules:
-  - No inference beyond data
-  - Missing data = zero score
-
-### Step 3: AI Evaluation
-Gemini returns:
-- Score per candidate
-- Ranking
-- Strengths (with evidence)
-- Gaps (missing requirements)
-
-### Step 4: Fallback Mechanism
-If AI fails:
-- Deterministic scoring algorithm runs
-- Same scoring logic
-- No external dependency
-
----
-
-# 📊 8. Scoring System
-
-| Category        | Weight |
-|----------------|--------|
-| Skills         | 40     |
-| Experience     | 30     |
-| Education      | 15     |
-| Completeness   | 15     |
-
-### Recommendation Levels
-- 85–100 → Strongly Recommend
-- 70–84 → Recommend
-- 50–69 → Consider
-- 0–49 → Do Not Recommend
-
----
-
-# ⚙️ 9. Tech Stack
-
-| Layer        | Technology |
-|-------------|-----------|
-| Frontend     | Next.js, React, TypeScript |
-| Backend      | Node.js (API Routes) |
-| Database     | MongoDB (Mongoose) |
-| AI           | Gemini API (Mandatory) |
-| State Mgmt   | Redux Toolkit |
-| Styling      | Tailwind CSS |
-
----
-
-# 📁 10. Project Structure
-
-```
-
-src/
-├── app/
-├── components/
-├── lib/
-│   ├── gemini.ts
-│   ├── normalize-applicant.ts
-│   ├── duplicate-detection.ts
-│   └── models/
-├── redux/
-└── utils/
-
-````
-
----
-
-# 🚀 11. Setup Instructions
-
-## Prerequisites
-- Node.js ≥ 18
-- MongoDB
-- Gemini API Key
-
-## Installation
+1. Install dependencies with `npm ci`.
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`, `SESSION_SECRET`, `SETTINGS_ENCRYPTION_KEY`, and the S3 credentials.
+3. Create a Neon PostgreSQL database and set its pooled connection string as `DATABASE_URL`.
+4. Apply the schema and check the connection:
 
 ```bash
-git clone <repo>
-cd project
-npm install
-````
-
-## Environment Variables
-
-```env
-MONGODB_URI=your_mongodb_uri
-GEMINI_API_KEY=your_api_key
+npm run db:push
+npm run db:check
 ```
 
-## Run
+5. Start the app with `npm run dev`, then open `/register`. The first account is an administrator; `ADMIN_EMAIL` also grants administrator access when it matches the registering email.
+6. In **AI settings**, paste an OpenRouter key, discover available models, choose a free or paid model, and save. The key is encrypted before it is stored in PostgreSQL.
+
+## PostgreSQL commands
+
+| Command | Use |
+| --- | --- |
+| `npm run db:push` | Apply the Drizzle schema directly to the configured PostgreSQL database |
+| `npm run db:check` | Verify the PostgreSQL connection and required application tables |
+| `npm run db:generate` | Generate a SQL migration from schema changes |
+| `npm run db:migrate` | Apply generated SQL migrations |
+| `npm run db:studio` | Open Drizzle Studio for the configured database |
+
+Use `db:push` for initial setup. For production schema history, generate and review migrations, then use `db:migrate`.
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Neon PostgreSQL connection string; use the pooled Neon URL for serverless deployment |
+| `SESSION_SECRET` | Yes | At least 32 characters; signs authentication cookies |
+| `SETTINGS_ENCRYPTION_KEY` | Yes | Separate secret used to encrypt the OpenRouter key at rest |
+| `S3_BUCKET` | Yes for resume uploads | Destination bucket |
+| `S3_REGION` | Yes for resume uploads | AWS or compatible region |
+| `S3_ACCESS_KEY_ID` | Yes for resume uploads | S3 credentials |
+| `S3_SECRET_ACCESS_KEY` | Yes for resume uploads | S3 credentials |
+| `S3_ENDPOINT` | No | Custom endpoint for an S3-compatible provider such as R2 or MinIO |
+| `ADMIN_EMAIL` | No | Email address granted administrator role on registration |
+| `APP_URL` | No | Application URL sent as OpenRouter request metadata |
+
+## Authentication and administration
+
+Registration and sign-in are available at `/register` and `/sign-in`. Passwords are hashed with bcrypt. Sessions are signed, HTTP-only, SameSite cookies. Application APIs require a valid session, and OpenRouter credential/model administration is administrator-only.
+
+## Resume extraction and storage
+
+PDFs are validated, uploaded to the configured S3 bucket, then parsed locally using `pdf-parse`. Extraction does not call a paid document processing API. Uploads require an S3 configuration and are limited to 15 MB per PDF.
+
+## Verification
 
 ```bash
-npm run dev
+npm run typecheck
+npm run lint
+npm run build
+npm run db:check
 ```
 
----
-
-# 📡 12. API Overview
-
-| Endpoint              | Description       |
-| --------------------- | ----------------- |
-| `/api/applicants`     | Manage applicants |
-| `/api/jobs`           | Manage jobs       |
-| `/api/screenings/run` | Run AI screening  |
-| `/api/dashboard`      | Metrics           |
-
----
-
-# 🛡 13. AI Safety & Transparency Rules
-
-* Only use explicitly provided data
-* No assumptions or hallucinations
-* Missing data = score = 0
-* Every output must include reasoning
-* Every strength/gap must reference data
-
----
-
-# 🔄 14. Data Flow
-
-```
-Raw Input → Normalization → Structured Profile → Database → AI Screening → Ranked Output
-```
-
----
-
-# ⚠️ 15. Assumptions & Limitations
-
-## Assumptions
-
-* Input data follows expected schema (or is parseable)
-* Skills listed reflect actual competence
-* Experience duration is correctly formatted
-
-## Limitations
-
-* PDF parsing may miss complex formatting
-* AI scoring depends on input quality
-* No real-time external verification (e.g., LinkedIn validation)
-
----
-
-# 🌐 16. Deployment
-
-## Requirements
-
-* Live accessible URL
-* Secure environment variables
-* Production error handling
-
-## Recommended
-
-* Frontend+Backend : Vercel
-* Database: MongoDB Atlas
-* Gemini Api : google ai studio
-
----
-
-# 📦 17. Deliverables
-
-* Live deployed application
-* Functional AI screening system
-* Clean, structured codebase
-* Fast & Quick Runtime system 
-
----
-
-# 🧪 18. Evaluation Criteria Alignment
-
-This project is designed to meet:
-
-* Practical relevance
-* AI clarity & explainability
-* Engineering quality
-* Product usability
-
----
-
-# 🤝 19. Contributing
-
-1. Fork repo
-2. Create branch
-3. Commit changes
-4. Submit PR
-
----
-
-# 📄 20. License
-
-MIT License
-
----
+`db:check` verifies a live Neon connection only when a valid `DATABASE_URL` is present. OpenRouter model discovery and S3 uploads likewise require administrator credentials and S3 settings.
