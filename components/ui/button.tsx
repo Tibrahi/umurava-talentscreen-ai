@@ -19,7 +19,7 @@ export function Button({ className, variant = "primary", size = "md", ...props }
         "inline-flex items-center justify-center rounded-lg font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         sizeStyles[size],
         variant === "primary" &&
-          "bg-primary text-white hover:bg-primary-hover focus-visible:ring-primary",
+          "bg-primary text-black hover:bg-primary-hover focus-visible:ring-primary",
         variant === "secondary" &&
           "border border-border bg-white text-black hover:bg-muted focus-visible:ring-primary",
         variant === "outline" &&

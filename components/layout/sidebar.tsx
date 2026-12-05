@@ -6,15 +6,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { toggleSidebar } from "@/redux/slices/ui-slice";
 import { cn } from "@/components/ui/cn";
-import { ArrowRight, Briefcase, Search, Settings2, UserRound, Users, Zap } from "@/components/ui/icons";
+import { Activity, ArrowRight, Briefcase, KeyRound, Search, UserRound, Users } from "@/components/ui/icons";
 
 const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: Zap },
+  { href: "/dashboard", label: "Dashboard", icon: Activity },
   { href: "/jobs", label: "Jobs", icon: Briefcase },
   { href: "/applicants", label: "Applicants", icon: Users },
   { href: "/screenings", label: "Screenings", icon: Search },
   { href: "/profile", label: "Profile", icon: UserRound },
-  { href: "/settings", label: "AI settings", icon: Settings2 },
+  { href: "/settings", label: "AI settings", icon: KeyRound },
 ];
 
 export function Sidebar() {

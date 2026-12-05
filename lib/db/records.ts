@@ -1,4 +1,4 @@
-import { count, desc, eq } from "drizzle-orm";
+import { count, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "./index";
 import { applicants, appSettings, jobs, screenings } from "./schema";
 
@@ -23,6 +23,17 @@ export async function saveApplicant(input: RowData) {
   const data = { ...input, email };
   const [row] = await db.insert(applicants).values({ email, data }).onConflictDoUpdate({ target: applicants.email, set: { data, updatedAt: now } }).returning();
   return expose({ ...row, data: row.data });
+}
+export async function saveApplicantsBulk(inputs: RowData[]) {
+  if (!inputs.length) return [];
+  const rows = inputs.map((input) => {
+    const email = String(input.email ?? "").trim().toLowerCase();
+    if (!email) throw new Error("Every applicant must have an email address.");
+    return { email, data: { ...input, email } };
+  });
+  return getDb().insert(applicants).values(rows)
+    .onConflictDoUpdate({ target: applicants.email, set: { data: sql`excluded.data`, updatedAt: new Date() } })
+    .returning({ id: applicants.id });
 }
 export async function updateApplicant(id: string, input: RowData) {
   const email = String(input.email ?? "").trim().toLowerCase();

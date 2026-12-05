@@ -21,6 +21,7 @@ const iconNames = {
   CheckCircle2: "circle-check",
   CheckSquare: "square-check",
   ChevronDown: "chevron-down",
+  ChevronLeft: "chevron-left",
   ChevronRight: "chevron-right",
   ChevronUp: "chevron-up",
   Clock: "clock",
@@ -95,6 +96,7 @@ export const CheckCircle = makeIcon(iconNames.CheckCircle);
 export const CheckCircle2 = makeIcon(iconNames.CheckCircle2);
 export const CheckSquare = makeIcon(iconNames.CheckSquare);
 export const ChevronDown = makeIcon(iconNames.ChevronDown);
+export const ChevronLeft = makeIcon(iconNames.ChevronLeft);
 export const ChevronRight = makeIcon(iconNames.ChevronRight);
 export const ChevronUp = makeIcon(iconNames.ChevronUp);
 export const Clock = makeIcon(iconNames.Clock);

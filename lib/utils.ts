@@ -8,7 +8,6 @@ export const splitCommaValues = (value: string): string[] =>
 
 // Normalizes unknown runtime errors (including browser Event objects) into readable messages.
 export const getErrorMessage = (error: unknown, fallback: string): string => {
-  if (error instanceof Error && error.message) return error.message;
   if (
     error &&
     typeof error === "object" &&
@@ -16,6 +15,10 @@ export const getErrorMessage = (error: unknown, fallback: string): string => {
     typeof (error as { data?: { message?: string } }).data?.message === "string"
   ) {
     return (error as { data?: { message?: string } }).data?.message || fallback;
+  }
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error === "object" && "error" in error && typeof (error as { error?: unknown }).error === "string") {
+    return (error as { error: string }).error;
   }
   if (error && typeof error === "object" && "type" in error) {
     return `Unexpected event error: ${(error as { type?: string }).type ?? "unknown"}`;

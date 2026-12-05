@@ -218,7 +218,7 @@ function parseSkills(skillsData: unknown): Skill[] {
 
   if (typeof parsed === "string") {
     return parsed
-      .split(",")
+      .split(/[,;|\n]/)
       .map((s) => s.trim())
       .filter(Boolean)
       .map((name) => ({
@@ -387,7 +387,10 @@ function parseEducation(eduData: unknown): Education[] {
             degree: atMatch[1].trim(),
           };
         }
-        // Plain institution name
+        // Plain degree text should not be mislabeled as an institution.
+        if (/\b(bachelor|master|doctor|ph\.?d|diploma|associate|certificate|degree)\b/i.test(part)) {
+          return { institution: "", degree: part };
+        }
         return { institution: part, degree: "Degree" };
       })
       .filter((e) => e.institution || e.degree);
@@ -753,13 +756,12 @@ export const normalizeApplicantPayload = (raw: UnknownRecord) => {
     );
   }, 0);
 
-  const yearsDirect = Number(
-    sourceRaw.yearsOfExperience ??
-      sourceRaw.experienceYears ??
-      sourceRaw["Years of Experience"] ??
-      sourceRaw["years_of_experience"] ??
-      0
-  );
+  const yearsDirectValue = sourceRaw.yearsOfExperience ?? sourceRaw.experienceYears ?? sourceRaw["Years of Experience"] ?? sourceRaw["years_of_experience"] ?? 0;
+  const yearsDirectText = String(yearsDirectValue).trim();
+  const yearWords: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20 };
+  const yearsDirect = Number.isFinite(Number(yearsDirectValue))
+    ? Number(yearsDirectValue)
+    : Number(yearsDirectText.match(/\d+(?:\.\d+)?/)?.[0] ?? yearWords[yearsDirectText.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\b/i)?.[0]?.toLowerCase() ?? ""] ?? 0);
   const yearsOfExperience =
     yearsDirect > 0
       ? yearsDirect

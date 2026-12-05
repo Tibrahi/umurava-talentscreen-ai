@@ -84,7 +84,7 @@ function ScoreRing({ score, size = 64 }: { score: number; size?: number }) {
           transformOrigin: "center",
           fontSize: size < 60 ? "10px" : "13px",
           fontWeight: 700,
-          fill: color,
+          fill: "#000000",
         }}
       >
         {score}
@@ -376,7 +376,7 @@ export default function DashboardPage() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {rank !== null && (
-                        <span className="flex-shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white text-xs font-bold shadow-sm">
+                        <span className="flex-shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-black text-xs font-bold shadow-sm">
                           #{rank}
                         </span>
                       )}
@@ -870,7 +870,7 @@ export default function DashboardPage() {
                 <Button variant="outline" className="w-full" onClick={closePreview}>
                   Close
                 </Button>
-                <Button className="w-full bg-primary text-white hover:bg-primary/90">
+                <Button className="w-full bg-primary text-black hover:bg-primary/90">
                   View Full Profile
                 </Button>
               </div>
