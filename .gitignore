@@ -13,8 +13,8 @@
 # testing
 /coverage
 
-skill
-skill-suite/
+skill/
+suite/
 
 # next.js
 /.next/
