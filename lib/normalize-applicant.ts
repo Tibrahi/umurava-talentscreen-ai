@@ -12,6 +12,39 @@ import type {
 
 type UnknownRecord = Record<string, unknown>;
 
+// Import files often use human labels, different separators, or reordered columns.
+// Resolve those labels once before the structured profile parser reads them.
+function canonicalizeApplicantFields(input: UnknownRecord): UnknownRecord {
+  const output = { ...input };
+  const keyOf = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const aliases: Record<string, string[]> = {
+    firstName: ["firstname", "givenname", "forename"],
+    lastName: ["lastname", "surname", "familyname"],
+    fullName: ["fullname", "name", "candidate", "applicantname", "candidatename"],
+    email: ["email", "emailaddress", "mail", "e-mail"],
+    phone: ["phone", "phonenumber", "mobile", "telephone", "contactnumber"],
+    location: ["location", "city", "address", "basedin", "currentlocation"],
+    headline: ["headline", "jobtitle", "currenttitle", "position", "role"],
+    bio: ["bio", "summary", "about", "profile", "professionalsummary"],
+    yearsOfExperience: ["yearsofexperience", "experienceyears", "totalexperience", "yoe"],
+    skills: ["skills", "skillset", "technicalskills", "competencies"],
+    experience: ["experience", "experiences", "workexperience", "employmenthistory"],
+    education: ["education", "educations", "educationalbackground", "qualification", "qualifications"],
+    languages: ["languages", "spokenlanguages"],
+    certifications: ["certifications", "certificates", "licenses"],
+    projects: ["projects", "portfolioitems"],
+    socialLinks: ["sociallinks", "links"],
+    resumeText: ["resumetext", "cvtext", "resumecontent"],
+  };
+  const sourceKeys = Object.keys(input);
+  for (const [canonical, names] of Object.entries(aliases)) {
+    const accepted = new Set(names.map(keyOf));
+    const match = sourceKeys.find((key) => accepted.has(keyOf(key)) && input[key] !== "");
+    if (match && (output[canonical] === undefined || output[canonical] === "")) output[canonical] = input[match];
+  }
+  return output;
+}
+
 // ---------------------------------------------------------------------------
 // Unwrap nested profileData to always reach the original source data.
 // Prevents the "profileData.raw.profileData.raw..." infinite nesting bug
@@ -680,7 +713,7 @@ export function buildStructuredProfile(raw: UnknownRecord): StructuredProfile {
 // ---------------------------------------------------------------------------
 export const normalizeApplicantPayload = (raw: UnknownRecord) => {
   // --- Step 1: Reach original source data, skipping any prior wrapping ---
-  const sourceRaw = unwrapToDeepestRaw(raw);
+  const sourceRaw = canonicalizeApplicantFields(unwrapToDeepestRaw(raw));
 
   const { firstName, lastName, fullName } = extractName(sourceRaw);
   const email = extractEmail(sourceRaw);

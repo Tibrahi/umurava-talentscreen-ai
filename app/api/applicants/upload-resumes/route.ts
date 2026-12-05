@@ -3,6 +3,7 @@ import { PDFParse } from "pdf-parse";
 import { saveApplicant } from "@/lib/db/records";
 import { normalizeApplicantPayload } from "@/lib/normalize-applicant";
 import { storeResume } from "@/lib/storage";
+import { logServerError } from "@/lib/server-log";
 
 export const runtime = "nodejs";
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
@@ -24,14 +25,19 @@ export async function POST(req: Request) {
       try { resumeText = (await parser.getText()).text.slice(0, 20000); }
       finally { await parser.destroy(); }
       const guessedName = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim() || "Unknown Candidate";
-      const fallbackEmail = `${guessedName.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "")}@unknown.local`;
-      if (seen.has(fallbackEmail)) continue;
-      seen.add(fallbackEmail);
-      const inferredSkills = Array.from(new Set(["typescript", "javascript", "react", "node", "python", "postgresql", "sql", "aws"].filter((skill) => resumeText.toLowerCase().includes(skill))));
-      const normalized = normalizeApplicantPayload({ fullName: guessedName, email: fallbackEmail, yearsOfExperience: 0, education: "Not provided", skills: inferredSkills, summary: "Profile extracted from resume PDF upload", resumeText, source: "pdf", fileName: file.name, resumeStorageKey });
+      const resumeLines = resumeText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const email = resumeText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] ?? "";
+      const phone = resumeText.match(/(?:\+?\d[\d\s().-]{7,}\d)/)?.[0]?.trim() ?? "";
+      const candidateName = resumeLines.find((line) => line.length < 70 && !/@|https?:\/\//i.test(line) && !/resume|curriculum vitae/i.test(line)) ?? guessedName;
+      const years = resumeText.match(/(?:over\s+|at least\s+)?(\d{1,2})\+?\s+years?(?:\s+of\s+(?:professional\s+)?experience)?/i);
+      const skillCatalog = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "Java", "C#", "Go", "PHP", "Ruby", "SQL", "PostgreSQL", "MySQL", "MongoDB", "AWS", "Azure", "GCP", "Docker", "Kubernetes", "HTML", "CSS", "Figma", "Excel", "Power BI", "Machine Learning", "Data Analysis", "Project Management"];
+      const inferredSkills = skillCatalog.filter((skill) => new RegExp(`\\b${skill.replace(/[.+]/g, "\\$&")}\\b`, "i").test(resumeText));
+      const location = resumeLines.find((line) => /^(location|based in|address)\s*:/i.test(line))?.replace(/^[^:]+:\s*/, "") ?? "";
+      const education = resumeLines.find((line) => /\b(bachelor|master|ph\.?d|doctorate|diploma|associate|university|college)\b/i.test(line)) ?? "";
+      const normalized = normalizeApplicantPayload({ fullName: candidateName, email, phone, location, education, yearsOfExperience: years ? Number(years[1]) : undefined, skills: inferredSkills, summary: resumeLines.slice(0, 6).join(" ").slice(0, 1000), resumeText, source: "pdf", fileName: file.name, resumeStorageKey });
       await saveApplicant({ ...normalized, resumeStorageKey });
       insertedCount += 1;
     }
     return NextResponse.json({ insertedCount, receivedCount: files.length, skippedCount: files.length - insertedCount });
-  } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to upload resumes." }, { status: 500 }); }
+  } catch (error) { logServerError("applicants.upload_resumes", error); return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to upload resumes." }, { status: 500 }); }
 }

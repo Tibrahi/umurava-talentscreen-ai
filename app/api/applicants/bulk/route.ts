@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { saveApplicant } from "@/lib/db/records";
 import { normalizeApplicantPayload } from "@/lib/normalize-applicant";
+import { logServerError } from "@/lib/server-log";
 
 export const runtime = "nodejs";
 export async function POST(req: Request) {
@@ -14,5 +15,5 @@ export async function POST(req: Request) {
     }
     for (const data of unique.values()) await saveApplicant(data);
     return NextResponse.json({ insertedCount: unique.size, receivedCount: records.length, deduplicated: records.length - unique.size });
-  } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to import applicants." }, { status: 400 }); }
+  } catch (error) { logServerError("applicants.bulk_import", error); return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to import applicants." }, { status: 400 }); }
 }

@@ -25,7 +25,7 @@ import {
   mergeApplicants,
 } from "@/lib/duplicate-detection";
 import { ApplicantDetailModal } from "@/components/applicants/applicant-detail-modal";
-import type { Applicant, StructuredProfile } from "@/lib/types";
+import type { Applicant, ApplicantInput, StructuredProfile } from "@/lib/types";
 import {
   Upload,
   FileJson,
@@ -508,6 +508,7 @@ export default function ApplicantsPage() {
   const [mergingApplicants, setMergingApplicants] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSource, setFilterSource] = useState<string>("all");
+  const [importRows, setImportRows] = useState<Record<string, unknown>[]>([]);
 
   // ---------------------------------------------------------------------------
   // Duplicate detection
@@ -641,12 +642,11 @@ export default function ApplicantsPage() {
           header: true,
         });
         const normalized = normalizeRows(parsed.data, "csv");
-        await bulkApplicants({ applicants: normalized }).unwrap();
+        setImportRows(normalized as unknown as Record<string, unknown>[]);
         setStatus({
-          type: "success",
-          text: `CSV imported: ${normalized.length} applicant(s).`,
+          type: "info",
+          text: `${normalized.length} CSV applicant(s) parsed. Review the mapped fields below, then import.`,
         });
-        await refetch();
       } catch (error) {
         setStatus({
           type: "error",
@@ -654,7 +654,7 @@ export default function ApplicantsPage() {
         });
       }
     },
-    [normalizeRows, bulkApplicants, refetch]
+    [normalizeRows]
   );
 
   const onExcelFiles = useCallback(
@@ -668,12 +668,11 @@ export default function ApplicantsPage() {
           firstSheet
         );
         const normalized = normalizeRows(rows, "excel");
-        await bulkApplicants({ applicants: normalized }).unwrap();
+        setImportRows(normalized as unknown as Record<string, unknown>[]);
         setStatus({
-          type: "success",
-          text: `Excel imported: ${normalized.length} applicant(s).`,
+          type: "info",
+          text: `${normalized.length} spreadsheet applicant(s) parsed. Review the mapped fields below, then import.`,
         });
-        await refetch();
       } catch (error) {
         setStatus({
           type: "error",
@@ -681,8 +680,30 @@ export default function ApplicantsPage() {
         });
       }
     },
-    [normalizeRows, bulkApplicants, refetch]
+    [normalizeRows]
   );
+
+  const updateImportField = useCallback((index: number, field: string, value: string) => {
+    setImportRows((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, [field]: field === "yearsOfExperience" ? Number(value) || 0 : value } : row));
+  }, []);
+
+  const saveImportRows = useCallback(async () => {
+    if (!importRows.length) return;
+    try {
+      const ready = importRows.filter((row) => String(row.email ?? "").includes("@") && String(row.fullName ?? "").trim());
+      if (!ready.length) throw new Error("Add a candidate name and valid email before importing.");
+      const payload = ready.map((row) => {
+        const raw = (row.profileData as { raw?: Record<string, unknown> } | undefined)?.raw ?? {};
+        return normalizeApplicantPayload({ ...raw, ...row, source: row.source });
+      });
+      await bulkApplicants({ applicants: payload as ApplicantInput[] }).unwrap();
+      setStatus({ type: "success", text: `${ready.length} applicant(s) imported successfully.` });
+      setImportRows([]);
+      await refetch();
+    } catch (error) {
+      setStatus({ type: "error", text: getErrorMessage(error, "Applicant import failed.") });
+    }
+  }, [importRows, bulkApplicants, refetch]);
 
   const onPdfFiles = useCallback(
     async (files: File[]) => {
@@ -1145,6 +1166,32 @@ export default function ApplicantsPage() {
           )}
         </div>
       </section>
+
+      {importRows.length > 0 && (
+        <section className="rounded-2xl border border-blue-600 bg-white overflow-hidden" aria-label="Review imported applicant fields">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-blue-600 p-4 sm:p-5">
+            <div><h2 className="m-0 text-base font-bold text-black">Review parsed applicant fields</h2><p className="m-0 mt-1 text-sm text-black">{importRows.length} rows mapped. Edit any field before saving.</p></div>
+            <div className="flex gap-2"><button type="button" onClick={() => setImportRows([])} className="rounded-lg border border-blue-600 px-3 py-2 text-sm text-blue-600">Discard</button><button type="button" onClick={saveImportRows} disabled={bulkLoading} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{bulkLoading ? "Saving…" : `Import ${importRows.length} applicant(s)`}</button></div>
+          </div>
+          <div className="max-h-[60vh] overflow-auto p-3 sm:p-4 space-y-3">
+            {importRows.map((row, index) => {
+              const fields = [
+                ["fullName", "Full name", String(row.fullName ?? "")], ["email", "Email", String(row.email ?? "")],
+                ["phone", "Phone", String(row.phone ?? "")], ["yearsOfExperience", "Years of experience", String(row.yearsOfExperience ?? 0)],
+                ["location", "Location", String((row.structuredProfile as Record<string, unknown> | undefined)?.location ?? "")],
+                ["education", "Education", String(row.education ?? "")], ["skills", "Skills", Array.isArray(row.skills) ? row.skills.join(", ") : String(row.skills ?? "")],
+                ["summary", "Summary", String(row.summary ?? "")],
+              ] as const;
+              return <article key={`${String(row.email)}-${index}`} className="rounded-xl border border-blue-600 p-3">
+                <div className="mb-3 flex items-center justify-between"><strong className="text-sm text-black">Applicant {index + 1}</strong><span className="text-xs text-black">{String(row.source ?? "import").toUpperCase()}</span></div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {fields.map(([field, label, value]) => <label key={field} className={field === "summary" ? "sm:col-span-2 lg:col-span-4 text-xs font-semibold text-black" : "text-xs font-semibold text-black"}>{label}{field === "summary" ? <textarea value={value} onChange={(event) => updateImportField(index, field, event.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-blue-600 bg-white p-2 text-sm font-normal text-black" /> : <input type={field === "email" ? "email" : field === "yearsOfExperience" ? "number" : "text"} min={field === "yearsOfExperience" ? 0 : undefined} value={value} onChange={(event) => updateImportField(index, field, event.target.value)} className="mt-1 w-full min-w-0 rounded-lg border border-blue-600 bg-white p-2 text-sm font-normal text-black" />}</label>)}
+                </div>
+              </article>;
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ─── Applicant Database ──────────────────────────────────────────── */}
       <section className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">

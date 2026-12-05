@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ActionMessage } from "@/components/ui/action-message";
 import { JobCard } from "@/components/ui/job-card";
 import { JobDetailPanel } from "@/components/ui/job-detail-panel";
+import { parseJobDescription } from "@/lib/job-description";
 import { splitCommaValues } from "@/lib/utils";
 import type { JobInput } from "@/lib/types";
 import {
@@ -98,7 +99,7 @@ export default function JobsPage() {
   const jobsErrorMessage = useMemo(() => {
     if (!jobsError) return "";
     const apiError = jobsError as FetchBaseQueryError & { data?: { message?: string } };
-    return apiError?.data?.message || "Could not load jobs. Check your MongoDB connection.";
+    return apiError?.data?.message || "Could not load jobs. Check your PostgreSQL connection.";
   }, [jobsError]);
 
   const selectedJob = useMemo(
@@ -106,7 +107,7 @@ export default function JobsPage() {
     [jobs, selectedJobId]
   );
 
-  // Handle job description file upload (txt, pdf text, docx text)
+  // Text and Markdown uploads are plain UTF-8 description files.
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -114,12 +115,15 @@ export default function JobsPage() {
     setIsParsingFile(true);
     try {
       const text = await file.text();
+      if (!text.trim()) throw new Error("The selected file is empty.");
+      const parsed = parseJobDescription(text);
       setUploadedFile({ name: file.name, content: text });
-      // Auto-fill description from file
-      setForm((prev) => ({ ...prev, description: text.slice(0, 3000) }));
-      setStatus({ type: "success", text: `File "${file.name}" loaded. Review and edit the description below.` });
+      setForm((prev) => ({ ...prev, ...parsed }));
+      if (parsed.requiredSkills) setSkillDraft(parsed.requiredSkills.join(", "));
+      if (typeof parsed.minimumExperience === "number") setExperienceDraft(String(parsed.minimumExperience));
+      setStatus({ type: "success", text: `Loaded ${file.name}. Description and recognizable job fields are ready to review.` });
     } catch {
-      setStatus({ type: "error", text: "Could not read file. Try a .txt file." });
+      setStatus({ type: "error", text: "Could not read this file. Upload a UTF-8 .txt or .md file." });
     } finally {
       setIsParsingFile(false);
     }
@@ -144,6 +148,7 @@ export default function JobsPage() {
       }
     } catch {
       setStatus({ type: "error", text: "Could not save job. Please check your configuration." });
+      return;
     }
     setEditingId(null);
     setSkillDraft("");
@@ -297,7 +302,7 @@ export default function JobsPage() {
                         Upload job description file
                       </p>
                       <p style={{ margin: 0, fontSize: "12px", color: "#000000" }}>
-                        Supports .txt, .md — The selected AI model will use this alongside applicant profiles
+                        Supports plain-text .txt and .md descriptions. Recognized title, location, skills, experience, education, and job type fields are filled automatically.
                       </p>
                     </div>
                   )}
@@ -348,7 +353,7 @@ export default function JobsPage() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".txt,.md,.text"
+                  accept=".txt,.md,.text,text/plain,text/markdown"
                   onChange={handleFileUpload}
                   style={{ display: "none" }}
                 />
@@ -604,7 +609,7 @@ export default function JobsPage() {
                   key={job._id}
                   job={job}
                   isSelected={selectedJobId === job._id}
-                  onSelect={() => { setSelectedJobId(job._id); setJobPreviewOpen(true); }}
+                  onSelect={() => { setSelectedJobId(job._id); setJobPreviewOpen((open) => selectedJobId === job._id ? !open : true); }}
                   onEdit={() => {
                     setEditingId(job._id);
                     setSkillDraft(job.requiredSkills.join(", "));
