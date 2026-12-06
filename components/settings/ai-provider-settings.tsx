@@ -103,6 +103,6 @@ export function AiProviderSettings() {
       <button type="button" onClick={save} disabled={busy || !selected} className="settings-save">{busy ? <LoaderCircle size={17} className="auth-spin"/> : <Save size={16}/>}Save AI configuration</button>
     </section>}
     {error && <p className="settings-message settings-error" role="alert">{error}</p>}{status && <p className="settings-message settings-success" role="status">{status}</p>}
-    <section className="settings-note"><b>How model selection works</b><p>The selected model is used for evidence-based screening explanations. Candidate scoring remains deterministic, and screening falls back to a local explanation if OpenRouter is unavailable.</p></section>
+    <section className="settings-note"><b>How model selection works</b><p>The selected model creates a weighted rubric from each job, scores applicants against those job-specific criteria, and explains its ratings with profile evidence and specific gaps. A screening run requires the configured OpenRouter model; provider failures are reported and the run is marked failed.</p></section>
   </div>;
 }

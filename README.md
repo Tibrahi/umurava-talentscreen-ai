@@ -7,11 +7,11 @@ Recruiting workspace for applicant intake, job management, evidence-based screen
 - Next.js 15 App Router and TypeScript
 - PostgreSQL through Neon and Drizzle ORM
 - S3-compatible storage for original resume files
-- OpenRouter chat completions for optional screening narratives
+- OpenRouter chat completions for job-specific AI screening and explanations
 - Local PDF text extraction with the open-source `pdf-parse` package
 - Signed HTTP-only sessions with server-side role checks
 
-Applicant scores are calculated locally from the stored profile and job criteria. The selected AI model only writes explanations from those pre-computed facts. If no model is configured or the provider is unavailable, the app uses a deterministic explanation fallback.
+Each screening run targets one selected job. The configured OpenRouter model creates that job's evaluation criteria and weights, then scores each applicant against the same rubric. The report shows criterion ratings, weights, reasoning, profile evidence, and specific gaps; the overall score is the weighted average. Screening requires a configured OpenRouter model. If a provider request fails or returns incomplete results, the run is marked failed and no partial ranking is saved.
 
 ## Setup
 

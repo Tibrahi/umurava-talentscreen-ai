@@ -227,13 +227,13 @@ export default function JobsPage() {
                   width: "36px",
                   height: "36px",
                   borderRadius: "10px",
-                  background: "rgba(16,185,129,0.2)",
+                  background: "rgba(255,255,255,0.14)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Briefcase style={{ width: "18px", height: "18px", color: "rgba(0, 0, 0, 0.12)" }} />
+                <Briefcase style={{ width: "18px", height: "18px", color: "white" }} />
               </div>
               <div>
                 <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "white" }}>{title}</h2>
@@ -523,7 +523,7 @@ export default function JobsPage() {
                     onBlur={(e) => (e.target.style.borderColor = "rgba(0, 0, 0, 0.12)")}
                   />
                   <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#000000" }}>
-                    The selected AI model reads the full description along with every candidate profile in a single evaluation pass.
+                    Screening uses this role’s requirements to build an AI-generated rubric, then evaluates applicant profiles against that role only.
                   </p>
                 </FieldGroup>
 
@@ -596,7 +596,7 @@ export default function JobsPage() {
                 textAlign: "center",
               }}
             >
-              <Briefcase style={{ width: "36px", height: "36px", color: "rgba(0, 0, 0, 0.12)", margin: "0 auto 12px" }} />
+              <Briefcase style={{ width: "36px", height: "36px", color: "white", margin: "0 auto 12px" }} />
               <p style={{ margin: "0 0 4px", fontWeight: 600, color: "#000000" }}>No jobs created yet</p>
               <p style={{ margin: 0, fontSize: "13px", color: "#000000" }}>
                 Create your first job opening above to enable AI screening.

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { ActionMessage } from "@/components/ui/action-message";
 import { getErrorMessage } from "@/lib/utils";
 import { ApplicantDetailModal } from "@/components/applicants/applicant-detail-modal";
@@ -135,6 +134,7 @@ export default function ScreeningsPage() {
   });
   const [runScreening, { isLoading: isRunning }] = useRunScreeningMutation();
   const [selectedJobId, setSelectedJobId] = useState<string>("");
+  const [activeScreeningId, setActiveScreeningId] = useState<string | null>(null);
   const [topNByJob, setTopNByJob] = useState<Record<string, 10 | 20>>({});
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -142,10 +142,12 @@ export default function ScreeningsPage() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error" | "info"; text: string } | null>(null);
 
-  const latestCompleted = useMemo(
-    () => screenings?.find((item) => item.status === "completed"),
-    [screenings]
-  );
+  const latestCompleted = useMemo(() => {
+    const belongsToSelectedJob = (item: NonNullable<typeof screenings>[number]) =>
+      item.status === "completed" && (!selectedJobId || item.jobId === selectedJobId);
+    return screenings?.find((item) => item._id === activeScreeningId && belongsToSelectedJob(item))
+      ?? screenings?.find(belongsToSelectedJob);
+  }, [screenings, selectedJobId, activeScreeningId]);
 
   const selectedTopN = selectedJobId ? topNByJob[selectedJobId] ?? 10 : 10;
 
@@ -163,13 +165,18 @@ export default function ScreeningsPage() {
 
   const handleRunScreening = async (jobId: string) => {
     if (!jobId) return;
+    setSelectedJobId(jobId);
+    setSelectedCandidateId(null);
+    setPanelOpen(false);
     const target = topNByJob[jobId] ?? 10;
+    const jobTitle = jobs?.find((job) => job._id === jobId)?.title ?? "selected job";
     try {
-      setStatus({ type: "info", text: `Analyzing all candidates for top ${target}…` });
+      setStatus({ type: "info", text: `Screening applicants for ${jobTitle} and preparing a top ${target} shortlist…` });
       const response = await runScreening({ jobId, topN: target }).unwrap();
+      setActiveScreeningId(response._id);
       setStatus({
         type: "success",
-        text: (response as { message?: string })?.message || "Screening complete. Results below.",
+        text: `Screening complete for ${jobTitle}. Results below.`,
       });
     } catch (error) {
       setStatus({ type: "error", text: getErrorMessage(error, "Screening failed. Check OpenRouter configuration.") });
@@ -232,18 +239,18 @@ export default function ScreeningsPage() {
               width: "36px",
               height: "36px",
               borderRadius: "10px",
-              background: "rgba(16,185,129,0.2)",
+              background: "rgba(255,255,255,0.14)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Zap style={{ width: "18px", height: "18px", color: "rgba(0, 0, 0, 0.12)" }} />
+            <Zap style={{ width: "18px", height: "18px", color: "white" }} />
           </div>
           <div>
             <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "white" }}>AI Screening</h2>
             <p style={{ margin: 0, fontSize: "12px", color: "rgba(255,255,255,0.5)" }}>
-              Your selected AI model evaluates all applicants at once against the selected job
+              The AI creates a rubric for one selected job, then evaluates applicants against it
             </p>
           </div>
         </div>
@@ -443,7 +450,7 @@ export default function ScreeningsPage() {
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
             <TrendingUp style={{ width: "18px", height: "18px", color: "#000000" }} />
             <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#000000" }}>
-              AI screening is running all candidates…
+              {`AI is evaluating applicants for ${jobs?.find((job) => job._id === selectedJobId)?.title ?? "the selected job"}…`}
             </h3>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "12px" }}>
@@ -464,7 +471,7 @@ export default function ScreeningsPage() {
       )}
 
       {/* ── Results ─────────────────────────────────────────── */}
-      {latestCompleted && latestCompleted.rankedCandidates && latestCompleted.rankedCandidates.length > 0 && (
+      {!isRunning && latestCompleted && latestCompleted.rankedCandidates && latestCompleted.rankedCandidates.length > 0 && (
         <section
           style={{
             background: "white",
@@ -488,7 +495,7 @@ export default function ScreeningsPage() {
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <Trophy style={{ width: "20px", height: "20px", color: "#000000" }} />
               <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "#000000" }}>
-                Screening Results
+                {`Screening Results${jobs?.find((job) => job._id === latestCompleted.jobId)?.title ? ` · ${jobs.find((job) => job._id === latestCompleted.jobId)?.title}` : ""}`}
               </h3>
               <span
                 style={{
@@ -504,6 +511,9 @@ export default function ScreeningsPage() {
                 {latestCompleted.rankedCandidates.length} candidates ranked
               </span>
             </div>
+            <p style={{ flexBasis: "100%", margin: 0, paddingLeft: "30px", fontSize: "12px", lineHeight: 1.5, color: "#4b4b4b" }}>
+              The AI generated a weighted rubric for this job. Each candidate’s score is the weighted average of criterion scores; evidence and gaps are shown in the evaluation report.
+            </p>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "0" }}>
@@ -571,7 +581,7 @@ export default function ScreeningsPage() {
                       justifyContent: "center",
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "rgba(0, 0, 0, 0.12)",
+                      color: "white",
                       flexShrink: 0,
                     }}
                   >
@@ -626,7 +636,7 @@ export default function ScreeningsPage() {
                   {/* Score + arrow */}
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
                     <ScoreBadge score={candidate.matchScore} />
-                    <ChevronRight style={{ width: "16px", height: "16px", color: "rgba(0, 0, 0, 0.12)" }} />
+                    <ChevronRight style={{ width: "16px", height: "16px", color: "white" }} />
                   </div>
                 </div>
               );
@@ -720,7 +730,7 @@ export default function ScreeningsPage() {
                 <div>
                   <RecommendationBadge rec={selectedCandidate.recommendation} />
                   <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#000000" }}>
-                    Match score from OpenRouter AI evaluation
+                    Weighted score from this job’s AI-generated rubric
                   </p>
                 </div>
               </div>
@@ -750,7 +760,7 @@ export default function ScreeningsPage() {
                             justifyContent: "center",
                             fontSize: "12px",
                             fontWeight: 700,
-                            color: "rgba(0, 0, 0, 0.12)",
+                            color: "white",
                           }}
                         >
                           {getInitials(selectedApplicant.fullName || "?")}
@@ -838,6 +848,29 @@ export default function ScreeningsPage() {
                 </div>
               )}
 
+              {selectedCandidate.criteria && selectedCandidate.criteria.length > 0 && (
+                <section aria-label="Job-specific evaluation criteria">
+                  <div style={{ marginBottom: "10px" }}>
+                    <h4 style={{ margin: 0, fontSize: "13px", fontWeight: 700, color: "#000000" }}>AI-generated evaluation criteria</h4>
+                    <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#4b4b4b", lineHeight: 1.5 }}>The AI selected these job-specific factors and weights. Criterion ratings are 0–100; the overall score uses the displayed weights.</p>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    {selectedCandidate.criteria.map((criterion) => (
+                      <article key={criterion.id} style={{ padding: "11px 12px", border: "1px solid rgba(0,0,0,.12)", borderRadius: "9px", background: "#ffffff" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "10px" }}>
+                          <strong style={{ fontSize: "12px", color: "#000000" }}>{criterion.title}</strong>
+                          <span style={{ whiteSpace: "nowrap", fontSize: "11px", color: "#000000", fontWeight: 700 }}>{criterion.weight}% weight · {criterion.score}/100</span>
+                        </div>
+                        <p style={{ margin: "5px 0 0", fontSize: "11px", color: "#4b4b4b", lineHeight: 1.5 }}><b>Why this criterion:</b> {criterion.rationale}</p>
+                        <p style={{ margin: "5px 0 0", fontSize: "11px", color: "#4b4b4b", lineHeight: 1.5 }}>{criterion.reasoning}</p>
+                        {criterion.evidence.length > 0 && <p style={{ margin: "7px 0 0", fontSize: "11px", color: "#222222", lineHeight: 1.5 }}><b>Evidence:</b> {criterion.evidence.join(" · ")}</p>}
+                        {criterion.gaps.length > 0 && <p style={{ margin: "6px 0 0", fontSize: "11px", color: "#222222", lineHeight: 1.5 }}><b>Gap:</b> {criterion.gaps.join(" · ")}</p>}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {/* Strengths */}
               {selectedCandidate.strengths && selectedCandidate.strengths.length > 0 && (
                 <div>
@@ -868,7 +901,7 @@ export default function ScreeningsPage() {
               )}
 
               {/* Gaps */}
-              {(selectedCandidate.gapsAndRisks || (selectedCandidate as { gaps?: string[] }).gaps) && (
+              {((selectedCandidate.gapsAndRisks?.length ?? 0) > 0 || (((selectedCandidate as { gaps?: string[] }).gaps?.length ?? 0) > 0)) && (
                 <div>
                   <div style={{ display: "flex", alignItems: "center", gap: "7px", marginBottom: "10px" }}>
                     <AlertTriangle style={{ width: "15px", height: "15px", color: "#000000" }} />

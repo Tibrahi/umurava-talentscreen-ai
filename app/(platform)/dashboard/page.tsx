@@ -376,7 +376,7 @@ export default function DashboardPage() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {rank !== null && (
-                        <span className="flex-shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-black text-xs font-bold shadow-sm">
+                        <span className="flex-shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white text-xs font-bold shadow-sm">
                           #{rank}
                         </span>
                       )}
@@ -646,35 +646,26 @@ export default function DashboardPage() {
                             Match
                           </span>
                         </div>
-                        {/* Sub-score bars */}
                         <div className="flex-1 space-y-2.5 min-w-0">
-                          {insight.skillsScore !== undefined && (
-                            <SubScoreBar
-                              label="Skills"
-                              value={insight.skillsScore}
-                              max={40}
-                            />
-                          )}
-                          {insight.experienceScore !== undefined && (
-                            <SubScoreBar
-                              label="Experience"
-                              value={insight.experienceScore}
-                              max={30}
-                            />
-                          )}
-                          {insight.educationScore !== undefined && (
-                            <SubScoreBar
-                              label="Education"
-                              value={insight.educationScore}
-                              max={15}
-                            />
-                          )}
-                          {insight.completenessScore !== undefined && (
-                            <SubScoreBar
-                              label="Profile Completeness"
-                              value={insight.completenessScore}
-                              max={15}
-                            />
+                          {Array.isArray(insight.criteria) && insight.criteria.length > 0 ? (
+                            insight.criteria.map((criterion: { id: string; title: string; weight: number; score: number }) => (
+                              <div key={criterion.id} className="space-y-1">
+                                <div className="flex justify-between gap-2 text-xs">
+                                  <span className="truncate font-medium text-gray-800">{criterion.title} <span className="text-gray-500">· {criterion.weight}%</span></span>
+                                  <span className="shrink-0 font-semibold text-gray-900">{criterion.score}/100</span>
+                                </div>
+                                <div className="h-1.5 overflow-hidden rounded-full bg-gray-200">
+                                  <div className="h-full rounded-full bg-black" style={{ width: `${Math.max(0, Math.min(100, criterion.score))}%` }} />
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <>
+                              {insight.skillsScore !== undefined && <SubScoreBar label="Skills" value={insight.skillsScore} max={40} />}
+                              {insight.experienceScore !== undefined && <SubScoreBar label="Experience" value={insight.experienceScore} max={30} />}
+                              {insight.educationScore !== undefined && <SubScoreBar label="Education" value={insight.educationScore} max={15} />}
+                              {insight.completenessScore !== undefined && <SubScoreBar label="Profile Completeness" value={insight.completenessScore} max={15} />}
+                            </>
                           )}
                         </div>
                       </div>
@@ -870,7 +861,7 @@ export default function DashboardPage() {
                 <Button variant="outline" className="w-full" onClick={closePreview}>
                   Close
                 </Button>
-                <Button className="w-full bg-primary text-black hover:bg-primary/90">
+                <Button className="w-full bg-primary text-white hover:bg-primary/90">
                   View Full Profile
                 </Button>
               </div>

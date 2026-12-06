@@ -124,10 +124,21 @@ export interface CandidateInsight {
   applicantId: string;
   rank: number;
   matchScore: number;
+  criteria?: Array<{
+    id: string;
+    title: string;
+    weight: number;
+    rationale: string;
+    score: number;
+    reasoning: string;
+    evidence: string[];
+    gaps: string[];
+  }>;
   strengths: string[];
   gapsAndRisks: string[];
   explanation: string;
   recommendation: "Strongly Recommend" | "Recommend" | "Consider" | "Do Not Recommend";
+  scoredBy?: "openrouter-ai";
 }
 
 export interface ScreeningResult {
