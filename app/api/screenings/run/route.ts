@@ -3,6 +3,7 @@ import { createScreening, finishScreening, getJob, listApplicants } from "@/lib/
 import { runOpenRouterScreening } from "@/lib/screening";
 
 export const runtime = "nodejs";
+export const maxDuration = 300;
 export async function POST(req: Request) {
   let screeningId: string | undefined;
   try {
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...updated, criteria: result.criteria, jobTitle: String(job.title ?? "") });
   } catch (error) {
     if (screeningId) await finishScreening(screeningId, [], "failed").catch(() => undefined);
-    return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to run screening." }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Unable to run screening.";
+    const status = message.toLowerCase().includes("timed out") ? 504 : 500;
+    return NextResponse.json({ message }, { status });
   }
 }
