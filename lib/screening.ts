@@ -25,6 +25,7 @@ export interface ApplicantInput {
   summary?: string;
   structuredProfile?: Record<string, unknown>;
   profileData?: Record<string, unknown>;
+  resumeText?: string;
 }
 
 export interface EvaluationCriterion {
@@ -112,6 +113,7 @@ function candidateForPrompt(applicant: ApplicantInput) {
     education: applicant.education,
     skills: applicant.skills,
     summary: applicant.summary ?? "",
+    resumeText: applicant.resumeText?.slice(0, 14000) ?? "",
     structuredProfile: clip(removePrivateFields(applicant.structuredProfile), 3000),
     profileData: clip(removePrivateFields(applicant.profileData), 3000),
   };
@@ -128,7 +130,7 @@ async function askModel<T>(
     model,
     provider: { sort: "throughput" },
     temperature: 0.1,
-    max_tokens: maxTokens,
+          max_tokens: maxTokens,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: system },
@@ -235,14 +237,14 @@ interface RawEvaluation {
   }>;
 }
 
-async function evaluateBatch(
+async function evaluateApplicant(
   apiKey: string,
   model: string,
   job: ScreeningInput["job"],
   rubric: RubricCriterion[],
-  applicants: ApplicantInput[],
-): Promise<RawEvaluation[]> {
-  const result = await askModel<{ evaluations?: unknown }>(apiKey, model, EVALUATION_SYSTEM, `Evaluate each supplied candidate against this single job and the same rubric. Return exactly one evaluation for each candidate ID. Do not compare candidates to other jobs or invent facts.
+  applicant: ApplicantInput,
+): Promise<RawEvaluation> {
+  const result = await askModel<{ evaluations?: unknown }>(apiKey, model, EVALUATION_SYSTEM, `Evaluate this one applicant against the explicitly selected job and rubric. Return exactly one evaluation for the candidate ID. Do not compare against other applicants or jobs, and do not invent facts. The attached resume text is the applicant's source document; cite its relevant section/field as evidence.
 
 For every criterion, provide a 0-100 score, one concise sentence of specific reasoning, up to two evidence items with source field names, and up to two explicit unmet or unverified requirements. If no gap exists, return an empty gaps array. Return up to three strengths and three overall gaps. Each strength must cite a profile field. Keep the explanation to three concise sentences covering the strongest evidence and material limitations. Return:
 {"evaluations":[{"candidateId":"exact id","recommendation":"Strongly Recommend|Recommend|Consider|Do Not Recommend","explanation":"...","strengths":["..."],"gapsAndRisks":["..."],"criteria":[{"criterionId":"exact id","score":0,"reasoning":"...","evidence":["..."],"gaps":["..."]}]}]}
@@ -251,10 +253,10 @@ Job:
 ${JSON.stringify(job)}
 Rubric:
 ${JSON.stringify(rubric)}
-Candidates:
-${JSON.stringify(applicants.map(candidateForPrompt))}`, 6000);
-  if (!Array.isArray(result.evaluations)) throw new Error("The AI response did not include candidate evaluations.");
-  return result.evaluations as RawEvaluation[];
+Applicant:
+${JSON.stringify(candidateForPrompt(applicant))}`, 2400);
+  if (!Array.isArray(result.evaluations) || result.evaluations.length !== 1) throw new Error("The AI response did not include exactly one applicant evaluation.");
+  return result.evaluations[0] as RawEvaluation;
 }
 
 export const runOpenRouterScreening = async (
@@ -269,28 +271,24 @@ export const runOpenRouterScreening = async (
   const rubric = await buildRubric(apiKey, selectedModel, input.job);
   const collected = new Map<string, RawEvaluation>();
 
-  // Keep responses bounded but evaluate independent batches concurrently to reduce total run time.
-  const batches = Array.from({ length: Math.ceil(input.applicants.length / 4) }, (_, index) =>
-    input.applicants.slice(index * 4, index * 4 + 4));
-  let nextBatch = 0;
-  let batchFailure: unknown;
-  const evaluateNextBatch = async () => {
-    while (nextBatch < batches.length && batchFailure === undefined) {
-      const batch = batches[nextBatch++];
-      if (!batch) return;
+  // Each request evaluates exactly one applicant to keep completion tokens bounded.
+  let nextApplicant = 0;
+  let evaluationFailure: unknown;
+  const evaluateNextApplicant = async () => {
+    while (nextApplicant < input.applicants.length && evaluationFailure === undefined) {
+      const applicant = input.applicants[nextApplicant++];
+      if (!applicant) return;
       try {
-        const evaluations = await evaluateBatch(apiKey, selectedModel, input.job, rubric, batch);
-        for (const evaluation of evaluations) {
-          if (typeof evaluation.candidateId !== "string" || !batch.some((item) => item._id === evaluation.candidateId)) continue;
-          if (!collected.has(evaluation.candidateId)) collected.set(evaluation.candidateId, evaluation);
-        }
+        const evaluation = await evaluateApplicant(apiKey, selectedModel, input.job, rubric, applicant);
+        if (evaluation.candidateId !== applicant._id) throw new Error("The AI returned an evaluation for the wrong applicant. No partial ranking was saved; retry screening.");
+        collected.set(applicant._id, evaluation);
       } catch (error) {
-        batchFailure ??= error;
+        evaluationFailure ??= error;
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(3, batches.length) }, () => evaluateNextBatch()));
-  if (batchFailure !== undefined) throw batchFailure;
+  await Promise.all(Array.from({ length: Math.min(3, input.applicants.length) }, () => evaluateNextApplicant()));
+  if (evaluationFailure !== undefined) throw evaluationFailure;
 
   if (collected.size !== input.applicants.length) {
     throw new Error(`The AI returned evaluations for ${collected.size} of ${input.applicants.length} candidates. No partial ranking was saved; retry screening.`);

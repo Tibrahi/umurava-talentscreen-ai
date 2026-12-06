@@ -34,3 +34,10 @@ export async function readResume(key: string) {
   if (!result.Body) throw new Error("Resume file is empty or unavailable.");
   return { body: result.Body.transformToWebStream(), contentType: result.ContentType ?? "application/pdf" };
 }
+
+export async function readResumeBytes(key: string) {
+  const { client: s3, bucket } = getClient();
+  const result = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  if (!result.Body) throw new Error("Resume file is empty or unavailable.");
+  return { body: Buffer.from(await result.Body.transformToByteArray()), contentType: result.ContentType ?? "application/pdf" };
+}
