@@ -174,15 +174,26 @@ export default function ScreeningsPage() {
     setPanelOpen(false);
     const target = topNByJob[jobId] ?? 10;
     const jobTitle = jobs?.find((job) => job._id === jobId)?.title ?? "selected job";
+    let activeRunId: string | undefined;
     try {
       setStatus({ type: "info", text: `Screening applicants for ${jobTitle} and preparing a top ${target} shortlist…` });
-      const response = await runScreening({ jobId, topN: target }).unwrap();
+      const started = await runScreening({ action: "start", jobId, topN: target }).unwrap();
+      if (!started.screeningId || !started.applicantIds?.length) throw new Error("Screening could not be started. Please retry.");
+      activeRunId = started.screeningId;
+      for (let index = 0; index < started.applicantIds.length; index += 1) {
+        const applicantId = started.applicantIds[index];
+        if (!applicantId) continue;
+        setStatus({ type: "info", text: `Evaluating applicant ${index + 1} of ${started.applicantIds.length} for ${jobTitle}…` });
+        await runScreening({ action: "evaluate", screeningId: started.screeningId, applicantId }).unwrap();
+      }
+      const response = await runScreening({ action: "finish", screeningId: started.screeningId }).unwrap();
       setActiveScreeningId(response._id);
       setStatus({
         type: "success",
         text: `Screening complete for ${jobTitle}. Results below.`,
       });
     } catch (error) {
+      if (activeRunId) await runScreening({ action: "cancel", screeningId: activeRunId }).unwrap().catch(() => undefined);
       setStatus({ type: "error", text: getErrorMessage(error, "Screening failed. Check OpenRouter configuration.") });
     } finally {
       setRunningJobIds((current) => {

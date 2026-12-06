@@ -64,9 +64,9 @@ export async function removeJob(id: string) {
   return Boolean(row);
 }
 export async function listScreenings() {
-  const staleBefore = new Date(Date.now() - 7 * 60 * 1000);
+  const staleBefore = new Date(Date.now() - 60 * 60 * 1000);
   await getDb().update(screenings)
-    .set({ status: "failed", updatedAt: new Date() })
+    .set({ status: "failed", rankedCandidates: [], updatedAt: new Date() })
     .where(and(eq(screenings.status, "processing"), lt(screenings.updatedAt, staleBefore)));
   return (await getDb().select().from(screenings).orderBy(desc(screenings.createdAt))).map((row) => ({ ...row, _id: row.id }));
 }
@@ -77,6 +77,12 @@ export async function getScreening(id: string) {
 export async function createScreening(jobId: string, topN: number) {
   const [row] = await getDb().insert(screenings).values({ jobId, topN, status: "processing" }).returning();
   return row;
+}
+export async function updateScreeningWork(id: string, work: object) {
+  const [row] = await getDb().update(screenings)
+    .set({ rankedCandidates: [{ __screeningWork: work }], updatedAt: new Date() })
+    .where(eq(screenings.id, id)).returning();
+  return row ?? null;
 }
 export async function finishScreening(id: string, rankedCandidates: Array<Record<string, unknown>>, status: "completed" | "failed" = "completed") {
   const [row] = await getDb().update(screenings).set({ rankedCandidates, status, updatedAt: new Date() }).where(eq(screenings.id, id)).returning();

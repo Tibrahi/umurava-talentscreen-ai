@@ -56,6 +56,7 @@ interface RubricCriterion {
   weight: number;
   rationale: string;
 }
+export type ScreeningRubric = RubricCriterion[];
 
 const RECOMMENDATIONS = new Set<ShortlistItem["recommendation"]>([
   "Strongly Recommend",
@@ -130,7 +131,7 @@ async function askModel<T>(
     model,
     provider: { sort: "throughput" },
     temperature: 0.1,
-          max_tokens: maxTokens,
+    max_tokens: maxTokens,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: system },
@@ -260,16 +261,54 @@ ${JSON.stringify(candidateForPrompt(applicant))}`, 2400);
   return result.evaluations[0] as RawEvaluation;
 }
 
-export const runOpenRouterScreening = async (
-  input: ScreeningInput,
-): Promise<{ shortlist: ShortlistItem[]; criteria: Array<Omit<RubricCriterion, "id"> & { id: string }> }> => {
+async function getProvider() {
   const settings = await getAiSettings();
   if (!settings?.openrouterKeyEncrypted || !settings.openrouterModel) {
     throw new Error("Configure an OpenRouter API key and screening model in AI provider settings before screening.");
   }
-  const selectedModel = settings.openrouterModel;
-  const apiKey = decryptSecret(settings.openrouterKeyEncrypted);
-  const rubric = await buildRubric(apiKey, selectedModel, input.job);
+  return { apiKey: decryptSecret(settings.openrouterKeyEncrypted), model: settings.openrouterModel };
+}
+
+export async function prepareOpenRouterScreening(job: ScreeningInput["job"]): Promise<ScreeningRubric> {
+  const { apiKey, model } = await getProvider();
+  return buildRubric(apiKey, model, job);
+}
+
+export async function evaluateOpenRouterApplicant(
+  job: ScreeningInput["job"],
+  rubric: ScreeningRubric,
+  applicant: ApplicantInput,
+): Promise<ShortlistItem> {
+  const { apiKey, model } = await getProvider();
+  const evaluation = await evaluateApplicant(apiKey, model, job, rubric, applicant);
+  if (evaluation.candidateId !== applicant._id) throw new Error("The AI returned an evaluation for the wrong applicant.");
+  if (!RECOMMENDATIONS.has(evaluation.recommendation) || !Array.isArray(evaluation.evaluations)) {
+    throw new Error("The AI returned an incomplete candidate evaluation.");
+  }
+  const criteria = rubric.map((criterion) => {
+    const result = evaluation.evaluations.find((item) => item.criterionId === criterion.id);
+    if (!result || !Number.isFinite(result.score) || result.score < 0 || result.score > 100 || !asText(result.reasoning)) {
+      throw new Error(`The AI evaluation is missing a valid score for the criterion “${criterion.title}”.`);
+    }
+    return { ...criterion, score: Math.round(result.score), reasoning: asText(result.reasoning), evidence: asStringArray(result.evidence), gaps: asStringArray(result.gaps) };
+  });
+  return {
+    candidateId: applicant._id,
+    rank: 0,
+    matchScore: Math.round(criteria.reduce((sum, item) => sum + item.score * item.weight / 100, 0)),
+    criteria,
+    explanation: asText(evaluation.explanation, "AI assessment explanation was not provided."),
+    strengths: asStringArray(evaluation.strengths),
+    gapsAndRisks: asStringArray(evaluation.gapsAndRisks),
+    recommendation: evaluation.recommendation,
+    scoredBy: "openrouter-ai",
+  };
+}
+
+export const runOpenRouterScreening = async (
+  input: ScreeningInput,
+): Promise<{ shortlist: ShortlistItem[]; criteria: Array<Omit<RubricCriterion, "id"> & { id: string }> }> => {
+  const rubric = await prepareOpenRouterScreening(input.job);
   const collected = new Map<string, RawEvaluation>();
 
   // Each request evaluates exactly one applicant to keep completion tokens bounded.
@@ -280,7 +319,8 @@ export const runOpenRouterScreening = async (
       const applicant = input.applicants[nextApplicant++];
       if (!applicant) return;
       try {
-        const evaluation = await evaluateApplicant(apiKey, selectedModel, input.job, rubric, applicant);
+        const { apiKey, model } = await getProvider();
+        const evaluation = await evaluateApplicant(apiKey, model, input.job, rubric, applicant);
         if (evaluation.candidateId !== applicant._id) throw new Error("The AI returned an evaluation for the wrong applicant. No partial ranking was saved; retry screening.");
         collected.set(applicant._id, evaluation);
       } catch (error) {

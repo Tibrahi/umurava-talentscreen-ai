@@ -3,6 +3,12 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { Applicant, ApplicantInput, Job, JobInput, ScreeningResult } from "@/lib/types";
 
+type RunScreeningArgs =
+  | { action: "start"; jobId: string; topN: 10 | 20; applicantIds?: string[] }
+  | { action: "evaluate"; screeningId: string; applicantId: string }
+  | { action: "finish" | "cancel"; screeningId: string };
+type RunScreeningResponse = ScreeningResult & { action?: "started"; screeningId?: string; applicantIds?: string[]; total?: number; completed?: number; cancelled?: boolean; criteria?: ScreeningResult["rankedCandidates"][number]["criteria"]; jobTitle?: string };
+
 async function screeningResponseHandler(response: Response) {
   const body = await response.text();
   if (!body) return {};
@@ -71,8 +77,8 @@ export const appApi = createApi({
       invalidatesTags: ["Applicant", "Dashboard"],
     }),
     runScreening: builder.mutation<
-      ScreeningResult,
-      { jobId: string; topN: 10 | 20; applicantIds?: string[] }
+      RunScreeningResponse,
+      RunScreeningArgs
     >({
       query: (body) => ({ url: "/screenings/run", method: "POST", body, responseHandler: screeningResponseHandler }),
       invalidatesTags: ["Screening", "Dashboard"],
