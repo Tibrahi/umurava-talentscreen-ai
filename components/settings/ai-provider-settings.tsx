@@ -35,8 +35,7 @@ export function AiProviderSettings() {
           if (!modelResponse.ok) throw new Error(modelData.message ?? "Could not reload saved models.");
           if (active) {
             setModels(modelData.models);
-            const selectedIndex = modelData.models.findIndex((model: ProviderModel) => model.id === data.selectedModel);
-            setModelPage(selectedIndex >= 0 ? Math.floor(selectedIndex / MODELS_PER_PAGE) : 0);
+            setModelPage(0);
           }
         }
       } catch (cause) {
@@ -49,8 +48,9 @@ export function AiProviderSettings() {
   }, []);
   const filteredModels = useMemo(() => {
     const query = modelSearch.trim().toLowerCase();
-    return models.filter((model) => (usageFilter === "all" || model.usageMode === usageFilter) && (!query || `${model.name} ${model.id}`.toLowerCase().includes(query)));
-  }, [models, modelSearch, usageFilter]);
+    return models.filter((model) => (usageFilter === "all" || model.usageMode === usageFilter) && (!query || `${model.name} ${model.id}`.toLowerCase().includes(query)))
+      .sort((a, b) => Number(b.id === selected) - Number(a.id === selected));
+  }, [models, modelSearch, usageFilter, selected]);
   const pageCount = Math.ceil(filteredModels.length / MODELS_PER_PAGE);
   const visibleModels = filteredModels.slice(modelPage * MODELS_PER_PAGE, (modelPage + 1) * MODELS_PER_PAGE);
 
@@ -63,7 +63,7 @@ export function AiProviderSettings() {
       setStatus(`${data.models.length} OpenRouter models loaded. Select the model for screening.`);
       const selectedIndex = data.models.findIndex((model: ProviderModel) => model.id === selected);
       setSelected(selectedIndex >= 0 ? selected : "");
-      setModelPage(selectedIndex >= 0 ? Math.floor(selectedIndex / MODELS_PER_PAGE) : 0);
+      setModelPage(0);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load models."); }
     finally { setBusy(false); }
   }
@@ -103,6 +103,5 @@ export function AiProviderSettings() {
       <button type="button" onClick={save} disabled={busy || !selected} className="settings-save">{busy ? <LoaderCircle size={17} className="auth-spin"/> : <Save size={16}/>}Save AI configuration</button>
     </section>}
     {error && <p className="settings-message settings-error" role="alert">{error}</p>}{status && <p className="settings-message settings-success" role="status">{status}</p>}
-    <section className="settings-note"><b>How model selection works</b><p>The selected model creates a weighted rubric from each job, scores applicants against those job-specific criteria, and explains its ratings with profile evidence and specific gaps. A screening run requires the configured OpenRouter model; provider failures are reported and the run is marked failed.</p></section>
   </div>;
 }

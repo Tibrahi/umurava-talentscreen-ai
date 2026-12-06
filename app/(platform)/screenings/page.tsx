@@ -132,7 +132,8 @@ export default function ScreeningsPage() {
   const { data: screenings, error: screeningsError } = useGetScreeningsQuery(undefined, {
     pollingInterval: 6000,
   });
-  const [runScreening, { isLoading: isRunning }] = useRunScreeningMutation();
+  const [runScreening] = useRunScreeningMutation();
+  const [runningJobIds, setRunningJobIds] = useState<Set<string>>(() => new Set());
   const [selectedJobId, setSelectedJobId] = useState<string>("");
   const [activeScreeningId, setActiveScreeningId] = useState<string | null>(null);
   const [topNByJob, setTopNByJob] = useState<Record<string, 10 | 20>>({});
@@ -150,6 +151,8 @@ export default function ScreeningsPage() {
   }, [screenings, selectedJobId, activeScreeningId]);
 
   const selectedTopN = selectedJobId ? topNByJob[selectedJobId] ?? 10 : 10;
+  const isSelectedJobRunning = selectedJobId ? runningJobIds.has(selectedJobId) : false;
+  const isRunning = runningJobIds.size > 0;
 
   const selectedCandidate = useMemo(() => {
     if (!selectedCandidateId || !latestCompleted) return null;
@@ -164,7 +167,8 @@ export default function ScreeningsPage() {
   }, [selectedCandidateId, applicants]);
 
   const handleRunScreening = async (jobId: string) => {
-    if (!jobId) return;
+    if (!jobId || runningJobIds.has(jobId)) return;
+    setRunningJobIds((current) => new Set(current).add(jobId));
     setSelectedJobId(jobId);
     setSelectedCandidateId(null);
     setPanelOpen(false);
@@ -180,6 +184,12 @@ export default function ScreeningsPage() {
       });
     } catch (error) {
       setStatus({ type: "error", text: getErrorMessage(error, "Screening failed. Check OpenRouter configuration.") });
+    } finally {
+      setRunningJobIds((current) => {
+        const next = new Set(current);
+        next.delete(jobId);
+        return next;
+      });
     }
   };
 
@@ -220,7 +230,7 @@ export default function ScreeningsPage() {
         style={{
           background: "white",
           borderRadius: "20px",
-          border: "1px solid rgba(0, 0, 0, 0.12)",
+          border: "none",
           overflow: "hidden",
           boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
         }}
@@ -266,7 +276,7 @@ export default function ScreeningsPage() {
               padding: "16px",
               background: "#FFFFFF",
               borderRadius: "12px",
-              border: "1px solid rgba(0, 0, 0, 0.12)",
+              border: "none",
               marginBottom: "16px",
             }}
           >
@@ -275,7 +285,7 @@ export default function ScreeningsPage() {
                 flex: "1 1 200px",
                 padding: "9px 12px",
                 borderRadius: "10px",
-                border: "1.5px solid rgba(0, 0, 0, 0.12)",
+                border: "none",
                 fontSize: "13px",
                 color: "#000000",
                 background: "white",
@@ -306,7 +316,7 @@ export default function ScreeningsPage() {
               style={{
                 padding: "9px 16px",
                 borderRadius: "10px",
-                border: "1.5px solid rgba(0, 0, 0, 0.12)",
+                border: "none",
                 background: "white",
                 fontWeight: 600,
                 fontSize: "13px",
@@ -324,20 +334,20 @@ export default function ScreeningsPage() {
             </button>
 
             <button
-              disabled={!selectedJobId || isRunning}
+              disabled={!selectedJobId || isSelectedJobRunning}
               onClick={() => handleRunScreening(selectedJobId)}
               style={{
                 padding: "10px 20px",
                 borderRadius: "10px",
                 border: "none",
                 background:
-                  !selectedJobId || isRunning
+                  !selectedJobId || isSelectedJobRunning
                     ? "rgba(0, 0, 0, 0.12)"
                     : "linear-gradient(135deg, #000000, #000000)",
-                color: !selectedJobId || isRunning ? "#000000" : "white",
+                color: !selectedJobId || isSelectedJobRunning ? "#000000" : "white",
                 fontWeight: 700,
                 fontSize: "14px",
-                cursor: !selectedJobId || isRunning ? "not-allowed" : "pointer",
+                cursor: !selectedJobId || isSelectedJobRunning ? "not-allowed" : "pointer",
                 display: "flex",
                 alignItems: "center",
                 gap: "7px",
@@ -345,7 +355,7 @@ export default function ScreeningsPage() {
               }}
             >
               <Zap style={{ width: "15px", height: "15px" }} />
-              {isRunning ? "Analyzing…" : "Run Screening"}
+              {isSelectedJobRunning ? "Analyzing…" : "Run Screening"}
             </button>
 
             {!jobs?.length && (
@@ -364,7 +374,7 @@ export default function ScreeningsPage() {
                   style={{
                     background: "white",
                     borderRadius: "12px",
-                    border: "1px solid rgba(0, 0, 0, 0.12)",
+                    border: "none",
                     padding: "14px 16px",
                     display: "flex",
                     flexDirection: "column",
@@ -395,7 +405,7 @@ export default function ScreeningsPage() {
                       style={{
                         padding: "6px 12px",
                         borderRadius: "8px",
-                        border: "1px solid rgba(0, 0, 0, 0.12)",
+                        border: "none",
                         background: "#FFFFFF",
                         fontSize: "12px",
                         fontWeight: 600,
@@ -407,18 +417,18 @@ export default function ScreeningsPage() {
                       Top {topNByJob[job._id] ?? 10}
                     </button>
                     <button
-                      disabled={isRunning}
+                      disabled={runningJobIds.has(job._id)}
                       onClick={() => handleRunScreening(job._id)}
                       style={{
                         flex: 1,
                         padding: "6px 12px",
                         borderRadius: "8px",
                         border: "none",
-                        background: isRunning ? "rgba(0, 0, 0, 0.12)" : "#000000",
-                        color: isRunning ? "#000000" : "white",
+                        background: runningJobIds.has(job._id) ? "#e5e5e5" : "#000000",
+                        color: runningJobIds.has(job._id) ? "#000000" : "white",
                         fontSize: "12px",
                         fontWeight: 700,
-                        cursor: isRunning ? "not-allowed" : "pointer",
+                        cursor: runningJobIds.has(job._id) ? "not-allowed" : "pointer",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -427,7 +437,7 @@ export default function ScreeningsPage() {
                       }}
                     >
                       <Zap style={{ width: "12px", height: "12px" }} />
-                      Screen
+                      {runningJobIds.has(job._id) ? "Analyzing…" : "Screen this job"}
                     </button>
                   </div>
                 </div>
@@ -443,7 +453,7 @@ export default function ScreeningsPage() {
           style={{
             background: "white",
             borderRadius: "16px",
-            border: "1px solid rgba(0, 0, 0, 0.12)",
+            border: "none",
             padding: "24px",
           }}
         >
@@ -476,7 +486,7 @@ export default function ScreeningsPage() {
           style={{
             background: "white",
             borderRadius: "20px",
-            border: "1px solid rgba(0, 0, 0, 0.12)",
+            border: "none",
             overflow: "hidden",
             boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
           }}
@@ -533,7 +543,7 @@ export default function ScreeningsPage() {
                   }}
                   style={{
                     padding: "16px 24px",
-                    borderBottom: index < latestCompleted.rankedCandidates.length - 1 ? "1px solid #FFFFFF" : "none",
+                    borderBottom: "none",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -723,7 +733,7 @@ export default function ScreeningsPage() {
                   padding: "16px",
                   background: "#FFFFFF",
                   borderRadius: "12px",
-                  border: "1px solid rgba(0, 0, 0, 0.12)",
+                  border: "none",
                 }}
               >
                 <ScoreBadge score={selectedCandidate.matchScore} />
@@ -741,7 +751,7 @@ export default function ScreeningsPage() {
                   padding: "14px 16px",
                   background: "white",
                   borderRadius: "12px",
-                  border: "1px solid rgba(0, 0, 0, 0.12)",
+                  border: "none",
                 }}
               >
                 {(() => {
@@ -835,8 +845,8 @@ export default function ScreeningsPage() {
                     padding: "14px 16px",
                     background: "#FFFFFF",
                     borderRadius: "12px",
-                    border: "1px solid rgba(0, 0, 0, 0.12)",
-                    borderLeft: "4px solid #000000",
+                    border: "none",
+                    borderLeft: "none",
                   }}
                 >
                   <p style={{ margin: "0 0 6px", fontSize: "12px", fontWeight: 700, color: "#000000", textTransform: "uppercase", letterSpacing: "0.5px" }}>
@@ -856,7 +866,7 @@ export default function ScreeningsPage() {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                     {selectedCandidate.criteria.map((criterion) => (
-                      <article key={criterion.id} style={{ padding: "11px 12px", border: "1px solid rgba(0,0,0,.12)", borderRadius: "9px", background: "#ffffff" }}>
+                      <article key={criterion.id} style={{ padding: "11px 12px", border: "none", borderRadius: "9px", background: "#ffffff" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "10px" }}>
                           <strong style={{ fontSize: "12px", color: "#000000" }}>{criterion.title}</strong>
                           <span style={{ whiteSpace: "nowrap", fontSize: "11px", color: "#000000", fontWeight: 700 }}>{criterion.weight}% weight · {criterion.score}/100</span>
@@ -918,7 +928,7 @@ export default function ScreeningsPage() {
                           padding: "8px 12px",
                           background: "#FFFFFF",
                           borderRadius: "8px",
-                          border: "1px solid rgba(0, 0, 0, 0.12)",
+                          border: "none",
                         }}
                       >
                         <AlertTriangle style={{ width: "12px", height: "12px", color: "#000000", flexShrink: 0, marginTop: "2px" }} />
@@ -938,7 +948,7 @@ export default function ScreeningsPage() {
                 style={{
                   padding: "12px",
                   borderRadius: "10px",
-                  border: "1.5px solid rgba(0, 0, 0, 0.12)",
+                  border: "none",
                   background: "white",
                   cursor: "pointer",
                   fontWeight: 700,
