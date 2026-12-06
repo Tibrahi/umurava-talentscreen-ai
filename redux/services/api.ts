@@ -3,6 +3,23 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { Applicant, ApplicantInput, Job, JobInput, ScreeningResult } from "@/lib/types";
 
+async function screeningResponseHandler(response: Response) {
+  const body = await response.text();
+  if (!body) return {};
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    // Hosting gateways and Next error pages return HTML on request timeouts.
+    // Keep that implementation page out of the UI and show a useful recovery hint.
+    const looksLikeHtml = /<!doctype html|<html[\s>]/i.test(body.slice(0, 500));
+    return {
+      message: looksLikeHtml
+        ? "The screening server ended the request before returning results. Retry with fewer applicants or check the server logs and hosting timeout settings. No partial ranking was saved."
+        : "The screening server returned an unreadable response. No partial ranking was saved; retry the run.",
+    };
+  }
+}
+
 // This central API service powers all data fetching and mutations for predictable app state.
 // RTK Query gives caching, invalidation, and optimistic update hooks in one consistent layer.
 export const appApi = createApi({
@@ -57,7 +74,7 @@ export const appApi = createApi({
       ScreeningResult,
       { jobId: string; topN: 10 | 20; applicantIds?: string[] }
     >({
-      query: (body) => ({ url: "/screenings/run", method: "POST", body }),
+      query: (body) => ({ url: "/screenings/run", method: "POST", body, responseHandler: screeningResponseHandler }),
       invalidatesTags: ["Screening", "Dashboard"],
     }),
     getScreenings: builder.query<ScreeningResult[], void>({

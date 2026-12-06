@@ -149,7 +149,8 @@ async function askModel<T>(
           "X-Title": "Umurava TalentScreen AI",
         },
         body: requestBody,
-        signal: AbortSignal.timeout(240_000),
+        // Keep a single provider attempt shorter than common proxy and function limits.
+        signal: AbortSignal.timeout(45_000),
       });
       if (!response.ok) {
         const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
@@ -181,7 +182,7 @@ async function askModel<T>(
         await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
         continue;
       }
-      if (timedOut) throw new Error("OpenRouter did not finish this screening step within four minutes. No partial ranking was saved. Check that the selected model is available, then retry.");
+      if (timedOut) throw new Error("OpenRouter did not finish an applicant evaluation within 45 seconds. No partial ranking was saved. Check that the selected model is available, then retry.");
       throw error;
     }
   }
