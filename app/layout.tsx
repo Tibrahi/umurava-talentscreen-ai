@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import ReduxProvider from "@/components/providers/redux-provider";
 
 export const metadata: Metadata = {
   title: "Umurava TalentScreen AI",
@@ -22,7 +21,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
       </head>
       <body className="min-h-full">
-        <ReduxProvider>{children}</ReduxProvider>
+        {children}
       </body>
     </html>
   );

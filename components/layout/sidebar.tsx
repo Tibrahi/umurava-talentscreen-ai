@@ -3,8 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { toggleSidebar } from "@/redux/slices/ui-slice";
+import { useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { Activity, ArrowRight, Briefcase, KeyRound, Search, UserRound, Users } from "@/components/ui/icons";
 
@@ -19,9 +18,8 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const dispatch = useAppDispatch();
   const router = useRouter();
-  const expanded = useAppSelector((state) => state.ui.sidebarExpanded);
+  const [expanded, setExpanded] = useState(true);
 
   return <aside className={cn("workspace-sidebar", expanded ? "workspace-sidebar-expanded" : "workspace-sidebar-collapsed")}>
     <div className="sidebar-inner">
@@ -30,7 +28,7 @@ export function Sidebar() {
           <Image src="/talentscreeningai.png" alt="TalentScreen AI" width={36} height={36} priority />
           {expanded && <span>TalentScreen <b>AI</b></span>}
         </Link>
-        <button type="button" aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"} onClick={() => dispatch(toggleSidebar())} className="sidebar-toggle"><span aria-hidden="true">{expanded ? "‹" : "›"}</span></button>
+        <button type="button" aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"} onClick={() => setExpanded((current) => !current)} className="sidebar-toggle"><span aria-hidden="true">{expanded ? "‹" : "›"}</span></button>
       </div>
       <nav className="workspace-nav" aria-label="Main navigation">
         {navItems.map(({ href, label, icon: Icon }) => {

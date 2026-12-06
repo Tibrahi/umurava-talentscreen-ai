@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
@@ -11,7 +12,7 @@ function secret() {
   return new TextEncoder().encode(value);
 }
 
-export type SessionUser = { id: string; name: string; email: string; role: "admin" | "recruiter" };
+export type SessionUser = { id: string; name: string; email: string; role: "admin" | "recruiter"; profileData?: Record<string, unknown> };
 
 export async function createSession(user: SessionUser) {
   const token = await new SignJWT({ name: user.name, email: user.email, role: user.role })
@@ -23,14 +24,14 @@ export async function clearSession() {
   (await cookies()).set(COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
     if (!payload.sub) return null;
-    const [user] = await getDb().select({ id: users.id, name: users.name, email: users.email, role: users.role }).from(users).where(eq(users.id, payload.sub)).limit(1);
+    const [user] = await getDb().select({ id: users.id, name: users.name, email: users.email, role: users.role, profileData: users.profileData }).from(users).where(eq(users.id, payload.sub)).limit(1);
     if (!user) return null;
-    return { ...user, role: user.role === "admin" ? "admin" : "recruiter" };
+    return { ...user, role: user.role === "admin" ? "admin" : "recruiter", profileData: user.profileData ?? {} };
   } catch { return null; }
-}
+});

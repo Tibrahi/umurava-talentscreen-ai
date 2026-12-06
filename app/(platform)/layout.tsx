@@ -6,5 +6,5 @@ import { redirect } from "next/navigation";
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
-  return <AppShell>{children}</AppShell>;
+  return <AppShell user={{ name: user.name, role: user.role, profileData: { avatarKey: typeof user.profileData?.avatarKey === "string" ? user.profileData.avatarKey : undefined } }}>{children}</AppShell>;
 }

@@ -2,13 +2,11 @@
 
 import { configureStore } from "@reduxjs/toolkit";
 import { appApi } from "./services/api";
-import { uiSlice } from "./slices/ui-slice";
 
-// The store composes UI state + API cache so pages have one reliable state source.
+// The store owns API caching for the data-heavy recruiter routes.
 export const store = configureStore({
   reducer: {
     [appApi.reducerPath]: appApi.reducer,
-    ui: uiSlice.reducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(appApi.middleware),
 });
