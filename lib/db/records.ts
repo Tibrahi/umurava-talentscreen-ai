@@ -1,4 +1,4 @@
-import { count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "./index";
 import { applicants, appSettings, jobs, screenings } from "./schema";
 
@@ -64,6 +64,10 @@ export async function removeJob(id: string) {
   return Boolean(row);
 }
 export async function listScreenings() {
+  const staleBefore = new Date(Date.now() - 7 * 60 * 1000);
+  await getDb().update(screenings)
+    .set({ status: "failed", updatedAt: new Date() })
+    .where(and(eq(screenings.status, "processing"), lt(screenings.updatedAt, staleBefore)));
   return (await getDb().select().from(screenings).orderBy(desc(screenings.createdAt))).map((row) => ({ ...row, _id: row.id }));
 }
 export async function getScreening(id: string) {

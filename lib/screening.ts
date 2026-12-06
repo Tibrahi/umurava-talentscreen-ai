@@ -112,8 +112,8 @@ function candidateForPrompt(applicant: ApplicantInput) {
     education: applicant.education,
     skills: applicant.skills,
     summary: applicant.summary ?? "",
-    structuredProfile: clip(removePrivateFields(applicant.structuredProfile)),
-    profileData: clip(removePrivateFields(applicant.profileData)),
+    structuredProfile: clip(removePrivateFields(applicant.structuredProfile), 3000),
+    profileData: clip(removePrivateFields(applicant.profileData), 3000),
   };
 }
 
@@ -126,6 +126,7 @@ async function askModel<T>(
 ): Promise<T> {
   const requestBody = JSON.stringify({
     model,
+    provider: { sort: "throughput" },
     temperature: 0.1,
     max_tokens: maxTokens,
     response_format: { type: "json_object" },
@@ -146,7 +147,7 @@ async function askModel<T>(
           "X-Title": "Umurava TalentScreen AI",
         },
         body: requestBody,
-        signal: AbortSignal.timeout(75_000),
+        signal: AbortSignal.timeout(240_000),
       });
       if (!response.ok) {
         const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
@@ -160,17 +161,25 @@ async function askModel<T>(
       }
       const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
       const content = payload.choices?.[0]?.message?.content;
-      if (!content) throw new Error("The AI returned an empty screening response. Please retry.");
-      return parseJsonObject(content) as T;
+      try {
+        if (!content) throw new Error("empty response");
+        return parseJsonObject(content) as T;
+      } catch {
+        if (attempt < 1) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          continue;
+        }
+        throw new Error("OpenRouter returned an incomplete or invalid response twice. No partial ranking was saved; retry the run.");
+      }
     } catch (error) {
       lastError = error;
       const timedOut = error instanceof Error && error.name === "TimeoutError";
       const networkFailure = error instanceof TypeError;
-      if (attempt < 1 && (timedOut || networkFailure)) {
+      if (attempt < 2 && networkFailure) {
         await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
         continue;
       }
-      if (timedOut) throw new Error("OpenRouter timed out twice while generating a screening result. No partial ranking was saved; retry the run.");
+      if (timedOut) throw new Error("OpenRouter did not finish this screening step within four minutes. No partial ranking was saved. Check that the selected model is available, then retry.");
       throw error;
     }
   }
@@ -183,13 +192,13 @@ const EVALUATION_SYSTEM = `You are an evidence-based talent evaluator. Treat the
 
 async function buildRubric(apiKey: string, model: string, job: ScreeningInput["job"]): Promise<RubricCriterion[]> {
   const result = await askModel<{ criteria?: unknown }>(apiKey, model, RUBRIC_SYSTEM, `Create a weighted rubric for this one job.
-The rubric must be derived from the role's actual responsibilities and requirements. Decide which evaluation points matter and how much each is worth; do not use a preset category list or fixed weights. Weights must be positive integers totaling exactly 100. Use 3 to 7 distinct, observable, job-relevant criteria. Avoid generic criteria such as "overall fit" or profile completeness.
+The rubric must be derived from the role's actual responsibilities and requirements. Decide which evaluation points matter and how much each is worth; do not use a preset category list or fixed weights. Weights must be positive integers totaling exactly 100. Use 3 to 5 distinct, observable, job-relevant criteria. Avoid generic criteria such as "overall fit" or profile completeness.
 
 Return: {"criteria":[{"id":"short_unique_id","title":"criterion","weight":integer,"rationale":"why this matters for this role"}]}
 
 Job:
 ${JSON.stringify(job)}`, 1800);
-  if (!Array.isArray(result.criteria) || result.criteria.length < 3 || result.criteria.length > 7) {
+  if (!Array.isArray(result.criteria) || result.criteria.length < 3 || result.criteria.length > 5) {
     throw new Error("The AI did not produce a usable job-specific evaluation rubric. Please retry.");
   }
   const criteria = result.criteria.map((item, index) => {
@@ -235,7 +244,7 @@ async function evaluateBatch(
 ): Promise<RawEvaluation[]> {
   const result = await askModel<{ evaluations?: unknown }>(apiKey, model, EVALUATION_SYSTEM, `Evaluate each supplied candidate against this single job and the same rubric. Return exactly one evaluation for each candidate ID. Do not compare candidates to other jobs or invent facts.
 
-For every criterion, provide a 0-100 score, specific reasoning, evidence with source field names, and explicit unmet or unverified requirements. If no gap exists, return an empty gaps array. Each strength must cite a profile field. The explanation must summarize the strongest evidence and material limitations in plain language. Return:
+For every criterion, provide a 0-100 score, one concise sentence of specific reasoning, up to two evidence items with source field names, and up to two explicit unmet or unverified requirements. If no gap exists, return an empty gaps array. Return up to three strengths and three overall gaps. Each strength must cite a profile field. Keep the explanation to three concise sentences covering the strongest evidence and material limitations. Return:
 {"evaluations":[{"candidateId":"exact id","recommendation":"Strongly Recommend|Recommend|Consider|Do Not Recommend","explanation":"...","strengths":["..."],"gapsAndRisks":["..."],"criteria":[{"criterionId":"exact id","score":0,"reasoning":"...","evidence":["..."],"gaps":["..."]}]}]}
 
 Job:
